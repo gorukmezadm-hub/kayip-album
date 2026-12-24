@@ -1,6 +1,6 @@
 /* Kayıp Albüm – hikâye: hedefler, sürüş okları, dokuz anı, final ve serbest sürüş */
 import {T,PI,$,clamp,lerp,sst,cvs,tex,U,mal,isik,sc,cam,gun,gunAyar,son} from './cekirdek.js';
-import {RD,ISKELE,zeminY,KY,damEsya} from './sehir.js';
+import {RD,ISKELE,zeminY,DN,KY,damEsya} from './sehir.js';
 import {agacIsik,panolar,panoKoy,panoSil,KAFE,EV} from './esya.js';
 import {A,giris,kam,koy,kamKaris,yolaKoy,trafikAc,yolAc,tazele,rampaYolu,aci,VT,bosMu,icinde,olaylar,KMH} from './surus.js';
 import {marti,grup,kisiKoy,yayalar} from './insan.js';
@@ -23,7 +23,7 @@ export const dur=()=>{nesil++;for(const f of durunca)f();telsizSil();hedef=null;
 const kosul=(dt,ham)=>{const L=bk;bk=[];for(const b of L){if(b.n!==nesil){b.x(IPTAL);continue}let o=0;try{o=b.f(dt,ham);b.h=0}catch(e){/* tek karelik hata görevi bozmaz; yarım saniye sürerse betik hatası sayılır */b.h=(b.h||0)+1;if(b.h===1)console.error(e);if(b.h>30){b.x(e);continue}}if(o)b.r(o);else bk.push(b)}};
 /* öykü betiği bir hatada durursa çocuk hedefsiz kalmaz: kaldığı görev baştan kurulur; aynı görev üçüncü kez bozulursa ilerleme saklanıp menüye dönülür (menu: oyun.js verir) */
 export const kurtar={menu:null,say:0,yer:-1};
-export const calis=f=>{let n=nesil;const s=(async()=>f())();n=nesil;return s.catch(e=>{if(e===IPTAL)return;console.error(e);if(n!==nesil)return;if(D.mod==='kupa'){try{dur()}catch(x){}kurtar.menu?.();return}const g=D.mod==='serbest'||D.bitti&&D.gorev>8?9:Math.min(D.gorev,8);if(kurtar.yer!==g){kurtar.yer=g;kurtar.say=0}document.querySelector('body>#dur.yaris-sonu')?.remove();const son=++kurtar.say>2;kaydet();try{if(son){kurtar.say=0;dur();kurtar.menu?.();return}if(g===9)serbestBasla();else hikaye(g,0);buyuk('Baştan!',g===9?'Serbest sürüş yeniden başladı':'Bu görev yeniden başladı')}catch(x){console.error(x);kurtar.menu?.()}})};
+export const calis=f=>{let n=nesil;const s=(async()=>f())();n=nesil;return s.catch(e=>{if(e===IPTAL)return;console.error(e);if(n!==nesil)return;if(D.mod==='kupa'||D.mod==='mahalle'){try{dur()}catch(x){}kurtar.menu?.();return}const g=D.mod==='serbest'||D.bitti&&D.gorev>8?9:Math.min(D.gorev,8);if(kurtar.yer!==g){kurtar.yer=g;kurtar.say=0}document.querySelector('body>#dur.yaris-sonu')?.remove();const son=++kurtar.say>2;kaydet();try{if(son){kurtar.say=0;dur();kurtar.menu?.();return}if(g===9)serbestBasla();else hikaye(g,0);buyuk('Baştan!',g===9?'Serbest sürüş yeniden başladı':'Bu görev yeniden başladı')}catch(x){console.error(x);kurtar.menu?.()}})};
 export function kaydet(ayar){const o=kayitAl();if(ayar)o.ayar=ayar;else Object.assign(o,{gorev:D.gorev,bulunan:D.bulunan,ek:D.ek,bitti:D.bitti,yav:+yarisD.yav.toFixed(3)});kayitYaz(o)}
 export function oku(){const o=kayitAl();D.gorev=o.gorev||0;D.bulunan=o.bulunan||[];D.ek=o.ek||[];D.bitti=o.bitti||0;yarisD.yav=clamp(o.yav??.2,0,.62);return o}
 
@@ -63,7 +63,7 @@ const okG=(()=>{const s=new T.Shape();[[0,1],[1.25,-.25],[1.25,-1],[0,.2],[-1.25
 const okM=new T.InstancedMesh(okG,new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,vertexShader:'varying vec3 c;void main(){c=instanceColor;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 c;void main(){float a=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c/max(a,.001)*1.35,clamp(a,0.,1.)*.95);}'}),26);okM.setColorAt(0,new T.Color);okM.count=0;okM.frustumCulled=false;okM.layers.set(3);okM.renderOrder=5;sc.add(okM);
 let yolC=null,yolZ=0,yolH=null;
 function yolTik(dt){const h=hedef||(toplar.length&&!D.okYok?enYakin():null);yolZ-=dt;let R=null,ko=[];if(yarisD.acik){R=[];for(let s=0;s<120;s+=6){const p=cizgi(yarisD.s+4+s);R.push([p.x,p.z,s,p.v])}yolC=null}
-  else if(h&&!h.yolYok){if(yolZ<=0||h!==yolH){yolZ=.35;yolH=h;yolC=rota(A.x,A.z,A.h,h.x,h.z);yolS=serit(yolC)}({R,ko}=yolS)}else yolC=null;
+  else if(h&&!h.yolYok&&!DN.y){if(yolZ<=0||h!==yolH){yolZ=.35;yolH=h;yolC=rota(A.x,A.z,A.h,h.x,h.z);yolS=serit(yolC)}({R,ko}=yolS)}else yolC=null;
   let n=0;A.yolYon=null;if(R&&!kam.sinema){let i0=0,m=1e9;if(!yarisD.acik){for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1],L=Math.max(.01,b[2]-a[2]),t=clamp(((A.x-a[0])*(b[0]-a[0])+(A.z-a[1])*(b[1]-a[1]))/L/L,0,1),d=Math.hypot(lerp(a[0],b[0],t)-A.x,lerp(a[1],b[1],t)-A.z);if(d<m-.01){m=d;i0=a[2]+t*L}}}
     const T0=performance.now()*.001,son2=R[R.length-1][2],at=s=>{let i=0;while(i<R.length-2&&R[i+1][2]<s)i++;const a=R[i],b=R[i+1],t=clamp((s-a[2])/Math.max(.01,b[2]-a[2]),0,1);return[lerp(a[0],b[0],t),lerp(a[1],b[1],t),Math.atan2(b[0]-a[0],b[1]-a[1]),a[3]]};
     if(!yarisD.acik&&m<11&&son2-i0>9){const p=at(i0+8+A.v*.45);A.yolYon=Math.atan2(p[0]-A.x,p[1]-A.z)}

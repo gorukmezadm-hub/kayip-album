@@ -15,8 +15,9 @@ import {SEHIR} from './pist-sehir.js';
 import {ADA} from './pist-ada.js';
 import {DAG} from './pist-dag.js';
 import {KANYON} from './pist-kanyon.js';
+import {CADDE} from './pist-cadde.js';
 
-export const PISTLER={...SEHIR,...ADA,...DAG,...KANYON};
+export const PISTLER={...SEHIR,...ADA,...DAG,...KANYON,...CADDE};
 const hazir={};/* aynı pist bir kez hesaplanır */
 export const pistAl=id=>hazir[id]??=pistYap({id,...PISTLER[id]});
 
@@ -42,5 +43,7 @@ export const YARISLAR=[
   {ad:'Karlı Zirve',pist:'dagCikis',tur:1,kural:'sprint',saat:2,kar:1,rakip:[['KUTUP',.97],['GECE',.92],['YILDIRIM',.84]],bant:.9,m1:[1.08,.872,.857],sv:[.73,.91,.97]},
   {ad:'Yağmurda Ada',pist:'ada',tur:3,kural:'tur',saat:1.8,islak:1,rakip:[['GECE',.98],['YILDIRIM',.93],['KASIRGA',.87],['POYRAZ',.8]],bant:.92,m1:[1,1.05,.95],sv:[.67,.86,.96]},
   {ad:'Büyük Final',pist:'buyuk',tur:2,kural:'duello',saat:3,rakip:[['GECE',.98]],bant:.95,m1:[.97,1.025,.985],sv:[.54,.89,.97]}];
+/* mahalle haritasının kendi yarışı: kupalara sayılmaz (mahalle.js) */
+export const MAHALLE={ad:'Mahalle Yarışı',pist:'cadde',tur:1,kural:'sprint',saat:.45,rakip:[['KASIRGA',.96],['RÜZGÂR',.9],['KUTUP',.82]],bant:1,m0:1,m1:[.82,.91,.965]};
 /* yıldız: birinci 3, ikinci 2, üçüncü 1; zamana karşıda artan süreye göre */
 export const yildiz=(y,D)=>y.kural==='zaman'?(D.kaldi?0:D.kalan>(y.y3??8)?3:D.kalan>(y.y2??4)?2:1):y.kural==='duello'?(D.yer===1?3:0):Math.max(0,4-D.yer);

@@ -110,7 +110,7 @@ body.yaris #telsiz{top:calc(var(--ust) + 372*var(--o))}
 /* lisanslar: oyunun içinde açılır, sayfadan çıkılmaz */
 #mLis{position:absolute;left:max(7vw,env(safe-area-inset-left));bottom:max(calc(14*var(--o)),env(safe-area-inset-bottom));padding:calc(8*var(--o)) 0;font-size:max(11px,calc(14*var(--o)));color:#ffffff8c;text-decoration:underline;text-underline-offset:3px}
 /* telefon boyu: başlık küçülür, yazı ayar düğmelerinin üstüne binmez */
-@media(max-height:480px){#menu h1{font-size:calc(100*var(--o))}#menu>p{margin:calc(12*var(--o)) 0 calc(14*var(--o))}#menu .ayr{margin-top:calc(14*var(--o))}#mLis{left:auto;right:max(76px,env(safe-area-inset-right))}}
+@media(max-height:480px){#menu h1{font-size:calc(100*var(--o))}#menu>p{margin:calc(12*var(--o)) 0 calc(14*var(--o))}#menu .ayr{margin-top:calc(14*var(--o))}#mLis{left:auto;right:max(76px,env(safe-area-inset-right))}#menu .dz{display:grid;grid-template-columns:auto auto;justify-content:start;justify-items:start;column-gap:calc(26*var(--o))}#menu .dz>.bas,#menu .dz>.ana{grid-column:1/-1}}
 #lis{position:fixed;inset:0;display:none;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:calc(14*var(--o));padding:max(calc(26*var(--o)),env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right)) max(calc(20*var(--o)),env(safe-area-inset-bottom)) max(6vw,env(safe-area-inset-left));background:#0d0a18f8}#lis.ac{display:grid}
 #lis h2{margin:0;font:italic 800 calc(52*var(--o))/1 "Barlow Condensed"}#lis>div{width:min(100%,46rem);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:max(13px,calc(17*var(--o)));line-height:1.45;color:#d6d1e4}#lis b{color:#fff}#lis p{margin:0 0 .8em}#lis pre{margin:0;white-space:pre-wrap;font:inherit;font-size:.86em}
 /* ---- yarış bölümü ---- */
@@ -197,7 +197,8 @@ body.kbit #kule,body.kbit #telsiz,body.kzmn #kule{display:none}body.kzmn #telsiz
 @media (prefers-reduced-motion:reduce){.kK.gel,.hrt .ak,.hrt .ok path,.kK.sr em{animation:none}}
 #bolum h2{margin:0;font:italic 800 calc(72*var(--o))/1 "Barlow Condensed"}#bolum p{margin:calc(6*var(--o)) 0 calc(26*var(--o));font-size:calc(21*var(--o));color:#d6d1e4}
 #bolumL{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(14*var(--o));width:min(92vw,calc(1040*var(--o)));margin-bottom:calc(18*var(--o))}
-#bolumL button{display:flex;height:calc(104*var(--o));text-align:left;background:#2b2740;clip-path:polygon(calc(12*var(--o)) 0,100% 0,calc(100% - 12*var(--o)) 100%,0 100%)}#bolumL button:active{background:#4a4368}
+#bolumL button{display:flex;height:calc(104*var(--o));text-align:left;background:#2b2740;clip-path:polygon(calc(12*var(--o)) 0,100% 0,calc(100% - 12*var(--o)) 100%,0 100%)}#mah{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;background:radial-gradient(#2c2140f2,#0d0a18f8);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}#mah.ac{opacity:1;visibility:visible;transition:opacity .3s}#mah h2{margin:0;font:italic 800 calc(72*var(--o))/1 "Barlow Condensed"}#mah p{margin:calc(6*var(--o)) 0 calc(24*var(--o));font-size:calc(21*var(--o));color:#d6d1e4}.mS{display:flex;gap:calc(16*var(--o));width:min(90vw,calc(820*var(--o)))}.mS button{flex:1 1 0;padding:calc(26*var(--o)) calc(30*var(--o));text-align:left;background:var(--kir);clip-path:polygon(calc(14*var(--o)) 0,100% 0,calc(100% - 14*var(--o)) 100%,0 100%)}.mS button.y{background:linear-gradient(100deg,#ffc53a,var(--sar) 60%,#ff9a12);color:#1b1016}.mS b{display:block;font:italic 800 calc(42*var(--o))/1 "Barlow Condensed"}.mS small{display:block;margin-top:calc(8*var(--o));font-size:max(13px,calc(18*var(--o)))}.mG{display:flex;gap:calc(8*var(--o));margin:calc(22*var(--o)) 0 calc(8*var(--o))}.mG button{padding:calc(12*var(--o)) calc(24*var(--o));font:italic 800 calc(24*var(--o))/1 "Barlow Condensed";background:#2b2740;color:#cfc8e2}.mG button[aria-pressed=true]{background:#fff;color:#1b1016}
+#bolumL button:active{background:#4a4368}
 #bolumL i{flex:none;width:calc(80*var(--o));display:grid;place-items:center;background:var(--kir);font:italic 800 calc(46*var(--o))/1 "Barlow Condensed"}#bolumL .simdi i{background:var(--sar);color:#1b1016}
 #bolumL b{flex:1;min-width:0;align-self:center;padding:0 calc(16*var(--o));font:italic 800 calc(27*var(--o))/1.05 "Barlow Condensed"}#bolumL img{flex:none;width:calc(104*var(--o));height:100%;object-fit:cover}
 /* albüm */
@@ -240,15 +241,18 @@ body.kbit #kule,body.kbit #telsiz,body.kzmn #kule{display:none}body.kzmn #telsiz
 <div id="buyuk"></div>
 <div id="kart" role="dialog" aria-label="Bulunan anı"><div class="ic"><div class="pol"><img alt=""><h3></h3><time></time></div><div class="yn"><small></small><h2></h2><p></p><button class="ana">Devam</button></div></div></div>
 <div id="menu" class="yok"><h1>KAYIP<span>ALBÜM</span></h1><p>Yılbaşına saatler kala rüzgâr aile albümünü şehre dağıttı. Formula 1 aracına atla, anıları gece yarısından önce eve getir.</p>
-  <div class="dz"><div class="bas"><button class="ana" id="mBas">Hikâyeye başla</button><button class="yrs" id="mYar"><span>Yarışlar</span></button></div><button class="iki" id="mBol">Bölüm seç</button><button class="iki" id="mSer">Serbest sürüş</button><button class="iki" id="mAlb">Albüm</button></div>
+  <div class="dz"><div class="bas"><button class="ana" id="mBas">Hikâyeye başla</button><button class="yrs" id="mYar"><span>Yarışlar</span></button></div><button class="iki" id="mBol">Bölüm seç</button><button class="iki" id="mSer">Serbest sürüş</button><button class="iki" id="mMah">Mahalle</button><button class="iki" id="mAlb">Albüm</button></div>
   <div class="ayr" data-ayar></div><button id="mLis">Lisanslar</button></div>
 <div id="bolum" role="dialog" aria-label="Bölüm seç"><h2>Bölüm seç</h2><p>Hikâye seçtiğin bölümden devam eder.</p><div id="bolumL"></div><button class="iki" id="bolumK">Kapat</button></div>
+<div id="mah" role="dialog" aria-label="Mahalle"></div>
 <div id="kupa" role="dialog" aria-label="Yarışlar"></div>
 <div id="kupaYuk" class="yok"></div><div id="kGir"></div><div id="kPop"></div><div id="kSon" role="dialog" aria-label="Yarış sonucu"></div><div id="kTr" role="dialog" aria-label="Kupa töreni"></div>
 <div id="lis" role="dialog" aria-label="Lisanslar"><h2>Lisanslar</h2><div>
 <p><b>Microsoft Rocketbox</b> · MIT · github.com/microsoft/Microsoft-Rocketbox<br>Yayaların gövdeleri, dokuları ve hareketleri bu kitaplıktan uyarlandı: sadeleştirildi, yeniden paketlendi, renkleri değiştirildi.</p>
 <p><b>Three.js</b> · MIT · threejs.org<br>Üç boyutlu çizim kitaplığı.</p>
 <p><b>Poly Haven</b> · CC0 · polyhaven.com<br>Yol, duvar ve zemin dokuları.</p>
+<p><b>Panoramax</b>, burakonder · CC BY-SA 4.0 · panoramax.burakonder.net<br>“Mahalle” haritasındaki bina cepheleri, 7 Haziran 2026 tarihli 360° cadde fotoğraflarından yapıldı. Değişiklikler: perspektif düzeltildi, gökyüzü, arabalar ve insanlar çıkarıldı, yer adları ve telefon numaraları bulanıklaştırıldı, kareler birleştirildi. Ortaya çıkan cephe resmi (cadde/cephe.webp) aynı lisansla paylaşılır: creativecommons.org/licenses/by-sa/4.0</p>
+<p><b>OpenStreetMap</b> · ODbL · © OpenStreetMap katkıda bulunanlar · openstreetmap.org/copyright<br>“Mahalle” haritasındaki yan yollar ve uzaktaki bina izleri.</p>
 <p><b>Kenney</b> · CC0 · kenney.nl<br>Çarpma ve kırılma sesleri.</p>
 <pre>MIT License
 

@@ -137,10 +137,11 @@ let dtK=.016;const gp=new T.Vector3;
 function arabaCiz(c){const o=c.o;c.yer(0,-c.arac.cy,0,gp);o.x=gp.x;o.y=gp.y;o.z=gp.z;(o.q=o.q||[0,0,0,1])[0]=c.qx;o.q[1]=c.qy;o.q[2]=c.qz;o.q[3]=c.qw;o.h=Math.atan2(c.R[2],c.R[8]);o.v=c.vx*c.R[2]+c.vz*c.R[8];{const k=o.v*dtK/c.arac.r;if(o.park){o.tekA=o.tekA??o.tek;o.tek+=k}else o.tek+=k*(c.arac.fren>.6?.15:1)}if(!o.oynak){o.oynak=1;if(o.park)engelL.push(o)}}
 /* şeridinde giden arabanın gövdesini yanında götür */
 const serit=(o,dt)=>{const c=o.c,vx=dt?(o.x-c.x)/dt:0,vz=dt?(o.z-c.z)/dt:0,q=vx*vx+vz*vz<900;kinKoy(c,o.x,(o.y||0)+c.arac.cy,o.z,o.h,q?vx:0,q?vz:0,0)};
+export {serit as govdeKoy};
 /* hasarı sil */
 export const onar=o=>{o.q=undefined;o.has?.fill(0);o.kop=o.camk=o.lam=o.sin=o.fren=o.alarm=o.duman=0;o.oynak=0;o.y=0;o.c.arac.kopuk=0;o.c.arac.yon=0;o.yon=0;for(const f of onarDinle)f(o)};
 export const onarDinle=[];
-function geriKoy(o){onar(o);[o.x,o.z,o.h]=o.ilk;tasi(o.c,o.x,o.c.arac.cy,o.z,o.h);o.q=undefined;o.oynak=0;o.v=0}
+export function geriKoy(o){onar(o);[o.x,o.z,o.h]=o.ilk;o.y=DN.y?zeminY(o.x,o.z):0;tasi(o.c,o.x,o.y+o.c.arac.cy,o.z,o.h);o.q=undefined;o.oynak=0;o.v=0}
 /* yerinden oynamış bütün arabaları onar ve yerine koy (yeni görev, yarış) */
 export function toparla(){for(const o of trafik.liste){if(!o.oynak&&!o.durum)continue;if(o.park)geriKoy(o);else uzaga(o,A.x,A.z)}for(const f of toparlaDinle)f()}
 export const toparlaDinle=[];
@@ -199,7 +200,7 @@ dinle.push((a,b,g,x,y,z,nx,ny,nz)=>{if(a!==OY)return;const k=b?.arac?1:Math.min(
 export const kam={mod:0,yon:PI,bx:0,by:0,bek:0,sinema:null,karis:0,y:0,k:1,yk:1};
 const kp=new T.Vector3,kh=new T.Vector3,ks=new T.Vector3,kq=new T.Vector3,eskiP=new T.Vector3,eskiH=new T.Vector3;let gosF=60,eskiF=60;
 function araba(dt){const v=Math.max(0,A.v),g=v/VT,fx=Math.sin(A.h),fz=Math.cos(A.h);let f;
-  if(kam.mod===0){const hh=A.v<-2?A.h:A.h;kam.yon+=aci(hh-kam.yon)*(1-Math.exp(-dt*(4.6+g*2.4)/(1+Math.abs(A.sav)*.7)));const y=kam.yon+kam.bx,D=6.5+g*1.5+A.turbo*.7,H=2.1+g*.25+kam.by*4;kam.y+=((A.y)-kam.y)*(1-Math.exp(-dt*(A.hava?5:12)));let k=1;for(let i=3;i<=10;i++){const t=i/10;const X=A.x-Math.sin(y)*D*t,Z=A.z-Math.cos(y)*D*t;if(icinde(X,Z,H*.9+.4,.35)||v<9&&t>.35&&daireHucre(X,Z).some(q=>q[2]>.12&&(q[0]-X)**2+(q[1]-Z)**2<(q[2]+.3)**2)){k=Math.max(.3,t-.12);break}}k=kam.k=kam.yk?k:kam.k+(k-kam.k)*(1-Math.exp(-dt*(k<kam.k?15:3)));kam.yk=0;
+  if(kam.mod===0){const hh=A.v<-2?A.h:A.h;kam.yon+=aci(hh-kam.yon)*(1-Math.exp(-dt*(4.6+g*2.4)/(1+Math.abs(A.sav)*.7)));const y=kam.yon+kam.bx,D=6.5+g*1.5+A.turbo*.7,H=2.1+g*.25+kam.by*4;kam.y+=((A.y)-kam.y)*(1-Math.exp(-dt*(A.hava?5:12)));let k=1;for(let i=3;i<=10;i++){const t=i/10;const X=A.x-Math.sin(y)*D*t,Z=A.z-Math.cos(y)*D*t;if(icinde(X,Z,H*.9+.4,.35)||DN.kam?.(X,Z)||v<9&&t>.35&&daireHucre(X,Z).some(q=>q[2]>.12&&(q[0]-X)**2+(q[1]-Z)**2<(q[2]+.3)**2)){k=Math.max(.3,t-.12);break}}k=kam.k=kam.yk?k:kam.k+(k-kam.k)*(1-Math.exp(-dt*(k<kam.k?15:3)));kam.yk=0;
     kp.set(A.x-Math.sin(y)*D*k,kam.y+Math.max(.45,H*(1+.1*Math.min(1,(1-k)*5))),A.z-Math.cos(y)*D*k);const il=lerp(3.4,.2,clamp(Math.abs(kam.bx),0,1));kh.set(A.x+fx*il,kam.y+1.05-kam.by*.4,A.z+fz*il);f=59+15*Math.pow(g,1.25)+A.turbo*5;cam.near=.25}
   else{const L=kam.mod===1?[1.5,-.95,1.12,14]:[.915,-.1,.84,14],m=A.mesh;kp.set(0,L[0],L[1]).applyEuler(m.rotation).add(m.position);kh.set(-Math.sin(kam.bx)*-14,L[2]-(kam.mod===2?.35:.2)+kam.by*-6,Math.cos(kam.bx)*L[3]).applyEuler(m.rotation).add(m.position);f=(kam.mod===1?70:76)+9*g+A.turbo*4;cam.near=.11;kam.yon=A.h;kam.y=A.y}
   gosF+=(f-gosF)*Math.min(1,dt*5);return gosF}

@@ -32,7 +32,7 @@ export const araziMal=(o={})=>mal({roughness:1},{u:{...yD.u,uGn:{value:tane},uWn
   alb:`{vec2 g=wP.xz;vec4 n1=texture2D(uNz,g*.43),n2=texture2D(uNz,g*.057),n3=texture2D(uNz,g*.011);float uz=1.-smoothstep(10.,80.,wL);vec3 aw=abs(nW);vec2 yu=aw.x>aw.z?wP.zy:wP.xy;vec4 q1=texture2D(uNz,yu*.16),q2=texture2D(uNz,yu*vec2(.03,.21));
 	vec3 d=mix(${o.duz||'vec3(.07,.105,.03),vec3(.16,.175,.06)'},n2.g*.6+n3.a*.4)*(.62+.75*n1.g);vec3 k=mix(${o.dik||'vec3(.16,.135,.11),vec3(.3,.26,.21)'},q2.g*.7+q1.r*.3)*(.6+.7*q1.g);
 	gD=smoothstep(${o.esik||'.8,.62'},nW.y+(n2.g-.5)*.16);vec3 c=mix(d,k,gD)*vR.rgb;${o.ek||''}
-	gN=((texture2D(uGn,g*1.3).xy-.5)*1.6+(texture2D(uWn,g*.2).xy-.5)*.5)*mix(.2,1.,uz);diffuseColor.rgb=c*(1.-.3*uWet);}`,
+	gN=((texture2D(uGn,g*1.3).xy-.5)*1.6+(texture2D(uWn,g*.2).xy-.5)*${o.dalga||'.5'})*mix(.2,1.,uz);diffuseColor.rgb=c*(1.-.3*uWet);}`,
   no:'normal=normalize(normal+(viewMatrix*vec4(gN.x,0.,gN.y,0.)).xyz*.7);',li:'reflectedLight.indirectSpecular*=.2;reflectedLight.directSpecular*=.4;'});
 
 export const bariyerMal=()=>mal({vertexColors:true,roughness:.7});

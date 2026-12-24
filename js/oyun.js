@@ -18,7 +18,7 @@ const S=await getir('./sehir.js');await ilerle(.5,'Palmiyeler dikiliyor');
 const ara=()=>new Promise(r=>setTimeout(r,0));for(const m of['nesne','esya-sokak','esya-sahil']){await getir(`./${m}.js`);await ara()}// esya.js'in parçaları aynı sırayla ama tek tek kurulsun, ekran donmasın
 const E=await getir('./esya.js');await ara();await E.bitirEsya(ara);await ilerle(.62,'Yollar aydınlatılıyor');S.bitirSehir();const sehirN=K.sc.children.filter(o=>!ana0.has(o));await ilerle(.7,'Formula 1 aracı hazırlanıyor');
 const R=await getir('./surus.js'),I=await getir('./insan.js'),F=await getir('./efekt.js'),X=await getir('./ses.js'),Y=await getir('./arayuz.js');await ilerle(.8,'Şehir uyanıyor');
-const NS=await getir('./nesne.js'),FZ=await getir('./fizik.js'),G=await getir('./gorev.js'),Z=await getir('./yaris.js'),AR=await getir('./araba.js'),HS=await getir('./hasar.js'),OV=await getir('./ovgu.js'),DY=await getir('./dunya.js'),KU=await getir('./kupa.js');DY.sehirL.push(...sehirN);
+const NS=await getir('./nesne.js'),FZ=await getir('./fizik.js'),G=await getir('./gorev.js'),Z=await getir('./yaris.js'),AR=await getir('./araba.js'),HS=await getir('./hasar.js'),OV=await getir('./ovgu.js'),DY=await getir('./dunya.js'),KU=await getir('./kupa.js'),MH=await getir('./mahalle.js');DY.sehirL.push(...sehirN);
 const {U,cam,ren,gun,gunAyar,kalite,boyut,ciz,golgeKur,T,PI,clamp,lerp}=K,{A,giris,ayar,kam}=R,{D}=G;
 await Y.resimHazir;G.ucanKur();G.kurtar.menu=()=>menuAc();
 R.arabaKur(['#c70d22','#ffb30f','#121319'],Y.paket.ad.toLocaleUpperCase('tr'),Y.paket.no);Z.adKoy(Y.paket.ad.toLocaleUpperCase('tr'));KU.renkUygula();R.izgaraKur();
@@ -49,7 +49,7 @@ const tik=(e,f)=>$(e).onclick=()=>{if(performance.now()-menuT>700)f()};
 tik('mBas',()=>oyna(()=>{if(D.bitti){D.gorev=0;D.bulunan=[];D.bitti=0;G.kaydet()}$('gaz').classList.toggle('ilk',!D.gorev&&!ayar.kolay);G.hikaye(D.gorev)}));/* ilk kez oynayan nereye basacağını görsün: gaz ilk basışa kadar parlar */
 /* seçilen bölümden önceki anılar bulunmuş sayılır; hikâye bitmişse albüm dolu kalır */
 tik('mBol',()=>{X.sesBaslat();X.cal('tus');Y.bolumAc(G.BOLUM,D.bulunan,D.bitti?-1:D.gorev,i=>oyna(()=>{D.gorev=i;if(!D.bitti)D.bulunan=[...Array(i).keys()];G.kaydet();G.hikaye(i)}))});
-let sa=1;tik('mYar',()=>{X.sesBaslat();X.cal('tus');KU.kupaAc(oyna,menuAc)});KU.bagla(oyna,menuAc);tik('mSer',()=>oyna(()=>{G.saat([.4,1,3][sa=(sa+1)%3]);G.serbestBasla()}));tik('mAlb',()=>{X.sesBaslat();X.cal('tus');Y.albumAc(D.bulunan,D.ek)});
+let sa=1;tik('mYar',()=>{X.sesBaslat();X.cal('tus');KU.kupaAc(oyna,menuAc)});KU.bagla(oyna,menuAc);tik('mMah',()=>MH.mahAc());MH.bagla(oyna,menuAc);tik('mSer',()=>oyna(()=>{G.saat([.4,1,3][sa=(sa+1)%3]);G.serbestBasla()}));tik('mAlb',()=>{X.sesBaslat();X.cal('tus');Y.albumAc(D.bulunan,D.ek)});
 const kurtar=()=>{K.son.ka.value=1;HS.f1Onar();skT=skN=0;if(Z.yarisD.acik){const p=Z.cizgi(Z.yarisD.s+2);R.koy(p.x,p.z,p.h)}else R.yolaKoy()};
 const duraklat=v=>{if(menu)return;durdu=v;goster('dur',v);document.body.classList.toggle('mola',!!v);X.cal(v?'geri':'tus');if(v)X.konusSus();else X.sesBaslat()};
 $('bDur').onclick=()=>duraklat(1);$('dDev').onclick=()=>duraklat(0);$('dYol').onclick=()=>{duraklat(0);if(!A.kilit)kurtar()};/* film, kart ve ızgarada araba yerinde kalır */$('dAlb').onclick=()=>Y.albumAc(D.bulunan,D.ek);$('dMen').onclick=()=>{duraklat(0);menuAc()};$('dYen').onclick=()=>{duraklat(0);KU.yeniden()};$('dLis').onclick=()=>{duraklat(0);KU.listeye()};/* yarış bölümünde mola ekranı bu ikisini gösterir */
@@ -103,4 +103,4 @@ for(const [v,w] of[[3,1],[.95,0]]){gunAyar(v,1);U.uWet.value=w;for(let i=0;i<2;i
 await acik(()=>ciz(1));await ilerle(.98);
 {const s=dL.slice(1).sort((a,b)=>a-b),n=s.length;if(n>7&&s[n>>2]>31&&s[n>>1]<36)sinir=.04}// yükleme ekranı bile 1/30 sn'de bir çiziliyorsa cihaz düşük güç modundadır
 gunAyar(gun.hedef,1);U.uWet.value=D.islak;hazir=1;await ilerle(1);$('yuk').style.cssText='opacity:0;pointer-events:none';setTimeout(()=>$('yuk').remove(),700);setTimeout(X.sesHazirla,400);// ses döngüleri menü açıkken hesaplanır
-if(Q.has('test'))Object.assign(window,{DY,KU,NS,FZ,HS,EG,K,S,E,R,I,F,X,Y,G,Z,AR,kare,menuAc,A,D,kam,giris,oyna,kaliteKoy,kaliteBak,kalDurum:()=>({kd,yarim,kel,sinir,ilkK,yok,dpr:kalite.dpr})});
+if(Q.has('test'))Object.assign(window,{DY,KU,MH,NS,FZ,HS,EG,K,S,E,R,I,F,X,Y,G,Z,AR,kare,menuAc,A,D,kam,giris,oyna,kaliteKoy,kaliteBak,kalDurum:()=>({kd,yarim,kel,sinir,ilkK,yok,dpr:kalite.dpr})});

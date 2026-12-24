@@ -206,6 +206,6 @@ export async function bitirEsya(ara=()=>{}){const y=f=>{const g=new Yigin();f(g)
   cogalt(y(g=>{for(let i=0;i<15;i++){const a=i*2.4,r=.03+.014*i,l=.1+.012*(i%5),w=.024,X=Math.cos(a)*r,Z=Math.sin(a)*r,h=.17+.03*((i*3)%4),U=[X+Math.cos(a)*l,h,Z+Math.sin(a)*l],s=[-Math.sin(a)*w,0,Math.cos(a)*w],n=[Math.cos(a)*.3,.9,Math.sin(a)*.3],L=[X-s[0],0,Z-s[2]],M=[X+s[0],0,Z+s[2]],D1=[.035,.07,.018],D2=[.13,.24,.06];for(const [p,c] of[[L,D1],[M,D1],[U,D2],[M,D1],[L,D1],[U,D2]])g.uc(...p,n,0,0,c)}}),mal({vertexColors:true,roughness:.8}),cicek.map(a=>a.slice(0,5)),{par:144,golge:0,kat:3});
   await ara();sokakKur({lamba,trafikL,bank,cop,saksi,duraklar,agac,palmiye,pazar,kafe});await ara();await nesneKur(ara)}
 /* yarış dünyaları aynı bitkileri kendi örnekleriyle diksin: her çağrıda yeni geometri, programlar ortak */
-export const bitkiAl=()=>({govde:pgv.yapGeo(),yaprak:palG.yapGeo(),cali:calG.yapGeo(),kabukM:kabukM(),palM:yaprakM(palT,{y0:8,sz:512}),caliM:yaprakM(yapT,{y0:0})});
+export const bitkiAl=()=>({govde:pgv.yapGeo(),yaprak:palG.yapGeo(),cali:calG.yapGeo(),agacG:agv.yapGeo(),agacY:agG.yapGeo(),agacM:yaprakM(yapT),kabukM:kabukM(),palM:yaprakM(palT,{y0:8,sz:512}),caliM:yaprakM(yapT,{y0:0})});
 /* 0: kuzey–güney, 1: doğu–batı; yeşil mi? */
 export const yesil=g=>(U.uT.value+g*10)%20<8;
