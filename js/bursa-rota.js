@@ -1,11 +1,15 @@
 /* Kayıp Albüm – Bursa'da yol bulma: gerçek yollardan en çabuk yol (A*), haritadaki sarı çizgi ve yoldaki oklar bundan çizilir */
 import {clamp} from './cekirdek.js';
-import {OX,OZ} from './bursa-veri.js';
+import {OX,OZ,KB} from './bursa-veri.js';
 const HIZ=[25,22,17,14,11.5,7.5];
 /* aynı kavşaktan geçen yol noktaları */
 export function dugumler(V){if(V.dugum)return V.dugum;const {QX,QZ,QK,YB,S}=V,D=new Map,an=k=>Math.round(QX[k]*10+6e5)*2e6+Math.round(QZ[k]*10+6e5);for(let i=0;i<YB.length-1;i++)if(S[i]<6)for(let k=YB[i];k<YB[i+1];k++)if(QK[k]||k===YB[i]||k===YB[i+1]-1){const a=an(k),L=D.get(a);if(L)L.push(k);else D.set(a,[k])}V.an=an;return V.dugum=k=>D.get(an(k))||[]}
 /* şerit: yolun ortasından sağa kaç metre */
 export const seritM=(V,i)=>V.F[i]&1?(V.W[i]>4?V.W[i]*.45:0):clamp(V.W[i]*.5,1.2,2.7);
+/* harita koordinatında: noktanın semti */
+export const semt=(V,x,z)=>{let en=1e9,y='';for(const p of V.yer){const d=Math.hypot(p[1]-x,p[2]-z)*(p[3]===2?1:1.25);if(d<en){en=d;y=p[0]}}return en<2600?y:''};
+/* bir yerin yakınında, ona bakan yol noktası {x,z,h} */
+export function yanasik(V,yr){const uz=clamp(yr.r*.62,42,120);let en=1e9,b=null;const e={};for(let J=-1;J<=1;J++)for(let I=-1;I<=1;I++){const q=Math.floor((yr.x-V.X0)/KB)+I+(Math.floor((yr.z-V.Z0)/KB)+J)*V.NX;for(const k of V.CK[q]||[]){const i=V.QW[k];if(V.S[i]>5||V.S[i]<1)continue;V.nokta(k,.5,e);const dx=yr.x-e.x,dz=yr.z-e.z,d=Math.hypot(dx,dz)||1,c=(dx*e.dx+dz*e.dz)/d,yn=V.F[i]&1||c>=0?1:-1,p=Math.abs(d-uz)+(1-c*yn)*45+(V.S[i]===5?12:0)+(V.QJ[k]<6?20:0);if(p<en){en=p;const m=V.F[i]&1?0:Math.min(2.4,V.W[i]*.45);b={x:e.x-e.dz*yn*m,z:e.z+e.dx*yn*m,h:Math.atan2(e.dx*yn,e.dz*yn)}}}}return b}
 export function rotaKur(V){const {QX,QZ,QS,QW,QK,YB,S,F}=V,dugum=dugumler(V),an=V.an,yolMu=i=>S[i]<6;let is=null,yol=null,hx=0,hz=0,bek=0;
   const uc=(m,y)=>y>0?m===YB[QW[m]+1]-1:m===YB[QW[m]],kus=(k,x,z)=>Math.hypot(QX[k]-x,QZ[k]-z)/25*1.25;
   /* m noktasından y yönünde bir sonraki kavşağa yürü */

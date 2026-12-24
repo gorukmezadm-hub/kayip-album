@@ -7,7 +7,7 @@ import {caddeKur} from './bursa-cadde.js';
 import {yapilar,teleferik} from './bursa-yapi.js';
 import {YERLER} from './bursa-yer.js';
 import * as TR from './bursa-trafik.js';
-import {rotaKur} from './bursa-rota.js';
+import {rotaKur,yanasik,semt} from './bursa-rota.js';
 import {A} from './surus.js';
 let M=null;
 export async function kur(P,yr,ara){const V=await veriAl();await ara();for(let i=0;i<P.N;i++)P.PY[i]=V.H(P.PX[i]-OX,P.PZ[i]-OZ)+.03;
@@ -61,9 +61,11 @@ export async function kur(P,yr,ara){const V=await veriAl();await ara();for(let i
     /* yarışta: yalnız Kayapa caddesi, yan sokaklar çitle kapalı, yol boş. gezide her yer açık */
     async hazir(P,y,ara){const ya=!y.gezi;sinir=ya?cadde.sinir:null;cadde.cit.visible=ya;if(ya){trafik.surt(0);const p=P.cizgi(0);await w.git(p.x,p.z,ara)}},
     /* bir yerin yakınında, ona bakan yol noktası */
-    yanasik(yr){const uz=clamp(yr.r*.62,42,120);let en=1e9,b=null;const e={};for(let J=-1;J<=1;J++)for(let I=-1;I<=1;I++){const q=Math.floor((yr.x-V.X0)/KB)+I+(Math.floor((yr.z-V.Z0)/KB)+J)*V.NX;for(const k of V.CK[q]||[]){const i=V.QW[k];if(V.S[i]>5||V.S[i]<1)continue;V.nokta(k,.5,e);const dx=yr.x-e.x,dz=yr.z-e.z,d=Math.hypot(dx,dz)||1,c=(dx*e.dx+dz*e.dz)/d,yn=V.F[i]&1||c>=0?1:-1,p=Math.abs(d-uz)+(1-c*yn)*45+(V.S[i]===5?12:0)+(V.QJ[k]<6?20:0);if(p<en){en=p;const m=V.F[i]&1?0:Math.min(2.4,V.W[i]*.45);b={x:e.x+OX-e.dz*yn*m,z:e.z+OZ+e.dx*yn*m,h:Math.atan2(e.dx*yn,e.dz*yn)}}}}return b},
+    yanasik(yr){const p=yanasik(V,yr);return p&&{x:p.x+OX,z:p.z+OZ,h:p.h}},
+    /* başlangıç yeri bir duvara denk geldiyse yol boyunca en yakın boş yer (çevresi kurulduktan sonra sorulur) */
+    bos(p){const uygun=q=>![-2.4,0,2.4].some(u=>duvar(q.x+Math.sin(q.h)*u,q.z+Math.cos(q.h)*u,1.25));if(uygun(p))return p;const o={},s=Math.sin(p.h),c=Math.cos(p.h);for(let u=0;u<=120;u+=6)for(const y of[1,-1]){V.yakin(p.x-OX+s*u*y,p.z-OZ+c*u*y,o,i=>V.S[i]<6);if(o.k<0)continue;const tek=V.F[o.i]&1,yn=tek||s*o.dx+c*o.dz>=0?1:-1;for(const m of tek?[0]:[Math.min(2.4,V.W[o.i]*.45),0]){const q={x:o.x+OX-o.dz*yn*m,z:o.z+OZ+o.dx*yn*m,h:Math.atan2(o.dx*yn,o.dz*yn)};if(uygun(q))return q}}return p},
     /* bulunulan sokak ve semt */
-    ad(x,z){const o=yakin(x,z),s=o.k>=0&&o.e<9?V.ad[V.AD[o.i]]||'':'';let en=1e9,y='';for(const p of V.yer){const d=Math.hypot(p[1]-x+OX,p[2]-z+OZ)*(p[3]===2?1:1.25);if(d<en){en=d;y=p[0]}}return[s,en<2600?y:'']},
+    ad(x,z){const o=yakin(x,z);return[o.k>=0&&o.e<9?V.ad[V.AD[o.i]]||'':'',semt(V,x-OX,z-OZ)]},
     tik(dt,cam2,yon){if(!acik)return;yerBak();cadde.g.visible=Math.hypot(X,Z)<1900;if(tf.g.visible=Math.hypot(X-tf.x,Z-tf.z)<2600)tf.tik(dt);if(!(sayac++%20))bak();const yk=KR.has(Math.floor((X-V.X0)/KB)+Math.floor((Z-V.Z0)/KB)*V.NX);calis(!yk?12:kalite.ad>1?3.2:2.4);if(Math.hypot(X-hX,Z-hZ)>150)ciz();trafik.tik(dt)},
     saat(){const h=U.uHaz.value;eskiH??=[h.x,h.y];h.y=.0065;h.x=.00105},
     ac(){acik=1;trafik.ac()},kapa(){acik=0;sinir=null;trafik.kapa();w.rota.temizle();if(eskiH){U.uHaz.value.x=eskiH[0];U.uHaz.value.y=eskiH[1];eskiH=null}},birak(){trafik.kapa();for(const c of KR.values())karoSil(c);KR.clear();HK.clear();M.birak();cadde.birak()}};
