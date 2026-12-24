@@ -15,7 +15,7 @@ import {f1Boya,BOYA} from './araba.js';
 import {manzara,yolCiz,kupaSvg,yildizSvg,arabaSvg,SIM,havaSim} from './kupa-ciz.js';
 import {eC,sureM,kupaAl,kupaYaz,acikMi,gecildi,kupaTamam,kademesi,renkUygula,menuYaz,ekranAc,ekranKapat} from './kupa-ekran.js';
 export {kupaAl,acikMi,menuYaz,renkUygula};
-export {hudKur,hudTik,yarisSur,soz,cekim};/* mahalle.js aynı göstergeyi kullanır */
+export {hudKur,hudTik,yarisSur,soz,cekim};/* gezi.js aynı göstergeyi kullanır */
 export {yolSvg} from './kupa-ciz.js';
 
 let oyna=null,menu=null,simdi=0;/* simdi: oynanan yarışın sırası */
@@ -23,7 +23,7 @@ export const bagla=(o,m)=>{oyna=o;menu=m};
 export function kupaAc(o,m,ek={}){oyna=o||oyna;menu=m||menu;ekranAc({basla:yarisOyna,geri:menuYaz,...ek})}
 /* menüden gelinir: bir yarışı baştan sona oynatır */
 export function yarisOyna(i){oyna(()=>basla(i))}
-/* mola ekranındaki iki düğme mahalle yarışında oraya döner */
+/* mola ekranındaki iki düğme Kayapa yarışında oraya döner */
 export const OZEL={yeniden:null,liste:null};
 const basla=i=>{dur();OZEL.yeniden=OZEL.liste=null;D.mod='kupa';calis(()=>akis(i))};
 /* mola ekranı ve sonuç kartı buradan döner */
