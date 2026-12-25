@@ -3,7 +3,7 @@ import {T,PI,clamp,lerp,sst,tohum,rnd,rr,pick,cvs,tex,U,mal,isik,sc,gun} from '.
 import {BC,RD,BH,HW,KY,OZEL,ISKELE,Yigin,engel,daireler,rampalar,isikKoy,kumY,cim,cimM,cogalt,duzParca as D,neon as N,renk,cati,pencere,cimsiz} from './sehir.js';
 const cy=(a,b,h,n=12)=>new T.CylinderGeometry(a,b,h,n),kure=(r,a=10,b=7)=>new T.SphereGeometry(r,a,b),daire=(x,z,r)=>daireler.push([x,z,r]);
 import {nesneTur,nesneEkle,nesneKur} from './nesne.js';
-import {sokakKur,sallan,CALISMA} from './esya-sokak.js';
+import {sokakKur,sallan,CALISMA,AKS,PKS} from './esya-sokak.js';
 import {sahilKur} from './esya-sahil.js';
 const DM=mal({vertexColors:true,roughness:.72}),MM=mal({vertexColors:true,roughness:.42,metalness:.55});
 
@@ -40,9 +40,16 @@ const agG=new Yigin(),agv=new Yigin();
 {agv.geo(cy(.13,.19,2.8,9),'#75685a',0,1.4,0);agv.geo(cy(.18,.34,.5,9),'#6b5f52',0,.22,0);for(const [a,l,e] of[[.3,1.9,.75],[2.3,1.7,.85],[4.3,1.8,.7],[1.3,1.4,1.2],[5.4,1.5,1.05]])agv.cizgi([0,2.5,0],[Math.cos(a)*l*Math.cos(e),2.5+Math.sin(e)*l*1.25,Math.sin(a)*l*Math.cos(e)],.1,.1,renk('#6f6355'));
  const KU=[[0,5.35,0,1.45,24],[1.35,4.55,.35,1.15,17],[-1.05,4.35,.95,1.2,17],[-.55,4.75,-1.3,1.12,16],[.75,3.85,-1.05,.85,9],[.35,4,1.4,.95,11]];/* dal uçlarındaki yaprak kümeleri: x,y,z,yarıçap,adet */
  for(const [X,Y,Z,Q,m] of KU)for(let i=0;i<m;i++){const y=1-1.75*(i+.5)/m,r=Math.sqrt(1-y*y),a=i*2.39996+X*3,R=rr(.6,1),p=new T.Vector3(X+Math.cos(a)*r*Q*R,Y+y*Q*.84*R,Z+Math.sin(a)*r*Q*R),n=new T.Vector3((p.x-X)*1.1+p.x*.5,(p.y-Y)*1.2+(p.y-4.2)*.5,(p.z-Z)*1.1+p.z*.5).normalize(),bo=rr(1.25,1.65),g=new T.PlaneGeometry(bo,bo);g.rotateZ(rnd()*6);g.rotateX(rr(-1.2,1.2));g.rotateY(rnd()*6);const q=g.attributes.normal;for(let k=0;k<4;k++)q.setXYZ(k,n.x,n.y,n.z);const v=lerp(.5,1.14,clamp((y+1)/2*.6+(p.y-3)/3.6*.4,0,1))*lerp(.55,1,R);agG.geo(g,[v,v,v*.95],p.x,p.y,p.z)}}
+/* kırılan ağacın ve palmiyenin tepesi: kopma yüksekliğinden yukarısı, orijini kırık uçta (esya-sokak.js agacKir) */
+const auG=new Yigin(),puG=new Yigin();
+{const h=2.8-AKS;auG.geo(cy(.13,.19-.06*AKS/2.8,h,9),'#75685a',0,h/2,0);for(const [a,l,e] of[[.3,1.9,.75],[2.3,1.7,.85],[4.3,1.8,.7],[1.3,1.4,1.2],[5.4,1.5,1.05]])auG.cizgi([0,2.5-AKS,0],[Math.cos(a)*l*Math.cos(e),2.5-AKS+Math.sin(e)*l*1.25,Math.sin(a)*l*Math.cos(e)],.1,.1,renk('#6f6355'));
+ auG.geo(cy(.15,.15,.02,9),'#d9bd8c',0,-.012,0);for(let i=0;i<6;i++){const a=i*1.05,r=.05+.04*(i%2);auG.geo(new T.ConeGeometry(.03,.16+.07*(i%3),4),'#e2c898',Math.cos(a)*r,-.09-.03*(i%3),Math.sin(a)*r,0,PI)}
+ const eg=t=>[.55*t*t,8.6*t],t0=PKS/8.6,n=8,ox=eg(t0)[0];for(let i=0;i<n;i++){const ta=lerp(t0,1,i/n),tb=lerp(t0,1,(i+1)/n),[a,b]=eg(ta),[c,d]=eg(tb),r0=lerp(.24,.145,ta),r1=lerp(.24,.145,tb);for(let k=0;k<9;k++){const t1=k/9*2*PI,t2=(k+1)/9*2*PI,P=(x,y,r,t)=>[x-ox+Math.cos(t)*r,y-PKS,Math.sin(t)*r];
+   for(let h=0;h<3;h++){const f0=h/3,f1=(h+1)/3,x0=lerp(a,c,f0),x1=lerp(a,c,f1),y0=lerp(b,d,f0),y1=lerp(b,d,f1),q0=lerp(r0,r1,f0)*1.09,q1=lerp(r0,r1,f1)*.95;const na=[Math.cos(t1),.15,Math.sin(t1)],nb=[Math.cos(t2),.15,Math.sin(t2)],kc=renk(h%2?'#84725f':'#9c8a74'),a0=P(x0,y0,q0,t1),b0=P(x0,y0,q0,t2),b1=P(x1,y1,q1,t2),a1=P(x1,y1,q1,t1);for(const [p,m] of[[b0,nb],[a0,na],[a1,na],[b0,nb],[a1,na],[b1,nb]])puG.uc(...p,m,0,0,kc)}}}
+ puG.geo(cy(.2,.2,.02,9),'#d8c39a',0,-.012,0);for(let i=0;i<7;i++){const a=i*.9,r=.06+.05*(i%3);puG.geo(new T.ConeGeometry(.035,.2+.08*(i%3),4),'#e6d2a6',Math.cos(a)*r,-.11-.04*(i%3),Math.sin(a)*r,0,PI)}}
 const calG=new Yigin();for(let i=0;i<16;i++){const a=i*2.4,y=(i%4)/4,g=new T.PlaneGeometry(.95,.95);g.rotateZ(i);g.rotateX(rr(-1,1));g.rotateY(a);const q=g.attributes.normal,n=new T.Vector3(Math.cos(a)*.7,.9,Math.sin(a)*.7).normalize();for(let k=0;k<4;k++)q.setXYZ(k,n.x,n.y,n.z);const v=.6+.5*y;calG.geo(g,[v,v,v],Math.cos(a)*.36,.32+y*.42,Math.sin(a)*.36)}
 export const palmiye=[],agac=[],cali=[],cicek=[],lamba=[],bank=[],cop=[],trafikL=[],saksi=[],pazar=[],kafe=[];
-const pal=(x,z,y=KY,s=1)=>{palmiye.push([x,y,z,rnd()*7,s*rr(.86,1.18)]);daire(x,z,.35)},ag=(x,z,s=1,y=KY)=>{agac.push([x,y,z,rnd()*7,s*rr(.85,1.2),pick(['#ffffff','#e9f2d0','#fff0c8','#dcebd2'])]);daire(x,z,.35)};
+const pal=(x,z,y=KY,s=1)=>{palmiye.push([x,y,z,rnd()*7,s*rr(.86,1.18)])},ag=(x,z,s=1,y=KY)=>{agac.push([x,y,z,rnd()*7,s*rr(.85,1.2),pick(['#ffffff','#e9f2d0','#fff0c8','#dcebd2'])])};/* ağaç ve palmiye artık sabit engel değil: hızlı çarpınca dibinden kırılan nesne (esya-sokak.js agacTur) */
 
 /* ---------- sokaklar ---------- */
 tohum(808);
@@ -200,11 +207,13 @@ export const tekneler=[];
 export let trafikMal;
 /* ara: uzun işin arasında ekrana nefes aldırır (yükleme çubuğu donmasın) */
 export async function bitirEsya(ara=()=>{}){const y=f=>{const g=new Yigin();f(g);return g.yapGeo()};
-  const kb=kabukM();cogalt(pgv.yapGeo(),kb,palmiye,{par:144});cogalt(palG.yapGeo(),yaprakM(palT,{y0:8,sz:512}),palmiye,{par:144});cogalt(pis.yapGeo(),isik({k:6,gun:.03}),palmiye,{par:144,golge:0,al:0});
-  cogalt(agv.yapGeo(),kb,agac.map(a=>a.slice(0,5)),{par:144});cogalt(agG.yapGeo(),yaprakM(yapT),agac,{par:144});cogalt(calG.yapGeo(),yaprakM(yapT,{y0:0}),cali,{par:144});
+  const kb=kabukM(),bitki={palmiye:[{geo:pgv.yapGeo(),mat:kb,kat:0,renkli:0},{geo:palG.yapGeo(),mat:yaprakM(palT,{y0:8,sz:512}),kat:0,renkli:0},{geo:pis.yapGeo(),mat:isik({k:6,gun:.03}),kat:0,golge:0,al:0,renkli:0}],agac:[{geo:agv.yapGeo(),mat:kb,kat:0,renkli:0},{geo:agG.yapGeo(),mat:yaprakM(yapT),kat:0}],
+    agacUst:[{geo:auG.yapGeo(),mat:kb,kat:0,renkli:0},{geo:agG.yapGeo().translate(0,-AKS,0),mat:yaprakM(yapT,{y0:2.5-AKS}),kat:0,kur:g=>{const c=new T.Color(1,1,1);for(let i=0;i<g.count;i++)g.setColorAt(i,c)}}],
+    palUst:[{geo:puG.yapGeo(),mat:kb,kat:0,renkli:0},{geo:palG.yapGeo().translate(-.55*(PKS/8.6)**2,-PKS,0),mat:yaprakM(palT,{y0:8-PKS,sz:512}),kat:0,renkli:0}]};
+  cogalt(calG.yapGeo(),yaprakM(yapT,{y0:0}),cali,{par:144});
   cogalt(y(g=>{for(let i=0;i<9;i++){const a=i*2.4,r=.05+.021*i,X=Math.cos(a)*r,Z=Math.sin(a)*r,h=.2+.05*((i*5)%4),q=[X,h,Z];for(let k=0;k<5;k++){const t=k*1.2566+a,u=t+.75,w=.052,e=.022+.012*(i%3),P=s=>[X+Math.cos(s)*w,h+e,Z+Math.sin(s)*w],A=P(t),B=P(u),n=[Math.cos(t)*.3+X*2,.9,Math.sin(t)*.3+Z*2],c=.72+.28*(k%2);for(const [p,m] of[[q,.62],[B,1],[A,1]])g.uc(...p,n,0,0,[c*m,c*m,c*m]);for(const [p,m] of[[q,.4],[A,.5],[B,.5]])g.uc(...p,n,0,0,[c*m,c*m,c*m])}}}),mal({vertexColors:true,roughness:.8}),cicek,{par:144,golge:0,kat:3});
   cogalt(y(g=>{for(let i=0;i<15;i++){const a=i*2.4,r=.03+.014*i,l=.1+.012*(i%5),w=.024,X=Math.cos(a)*r,Z=Math.sin(a)*r,h=.17+.03*((i*3)%4),U=[X+Math.cos(a)*l,h,Z+Math.sin(a)*l],s=[-Math.sin(a)*w,0,Math.cos(a)*w],n=[Math.cos(a)*.3,.9,Math.sin(a)*.3],L=[X-s[0],0,Z-s[2]],M=[X+s[0],0,Z+s[2]],D1=[.035,.07,.018],D2=[.13,.24,.06];for(const [p,c] of[[L,D1],[M,D1],[U,D2],[M,D1],[L,D1],[U,D2]])g.uc(...p,n,0,0,c)}}),mal({vertexColors:true,roughness:.8}),cicek.map(a=>a.slice(0,5)),{par:144,golge:0,kat:3});
-  await ara();sokakKur({lamba,trafikL,bank,cop,saksi,duraklar,agac,palmiye,pazar,kafe});await ara();await nesneKur(ara)}
+  await ara();sokakKur({lamba,trafikL,bank,cop,saksi,duraklar,agac,palmiye,pazar,kafe,bitki});await ara();await nesneKur(ara)}
 /* yarış dünyaları aynı bitkileri kendi örnekleriyle diksin: her çağrıda yeni geometri, programlar ortak */
 export const bitkiAl=()=>({govde:pgv.yapGeo(),yaprak:palG.yapGeo(),cali:calG.yapGeo(),agacG:agv.yapGeo(),agacY:agG.yapGeo(),agacM:yaprakM(yapT),kabukM:kabukM(),palM:yaprakM(palT,{y0:8,sz:512}),caliM:yaprakM(yapT,{y0:0})});
 /* 0: kuzey–güney, 1: doğu–batı; yeşil mi? */

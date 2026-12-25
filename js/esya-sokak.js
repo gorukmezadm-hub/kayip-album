@@ -4,7 +4,7 @@
    sokakKur({lamba,trafikL,bank}): esya.js'in verdiği yerlere ve kaldırımlara eşyayı koyar (nesneKur'dan önce, bir kez) */
 import {T,PI,U,cvs,tex,clamp,lerp,sc} from './cekirdek.js';
 import {BC,RD,BH,HW,KY,OZEL,ISKELE,Yigin,renk,zeminY,kutular} from './sehir.js';
-import {nesneTur,nesneEkle,nesneler,turler,havuzKur,parcaAt,guncel,oynat,bukNok,atlas,CINS,sesCal,nesneAn} from './nesne.js';
+import {nesneTur,nesneEkle,nesneler,turler,havuzKur,parcaAt,guncel,oynat,bukNok,atlas,CINS,sesCal,nesneAn,gizle} from './nesne.js';
 import {tasi,uyandir,OY} from './fizik.js';
 import * as EF from './efekt.js';
 const {abs,min,max,hypot,sin,cos,atan2,sqrt,floor,round,random,exp,sign}=Math,R=(a,b)=>a+random()*(b-a);
@@ -199,7 +199,7 @@ const KR=[];function krYap(){const m=KR.length?KR[0].m.clone():new T.Mesh(new T.
 function karanlik(n){if(n.kr)return;let m=KR.find(k=>!k.n);if(!m){if(KR.length>9)return;m=krYap()}m.n=n;n.kr=m;m.m.position.set(n.x+sin(n.h)*(n.tur.ad==='fener'?0:2.4),n.y+.03,n.z+cos(n.h)*(n.tur.ad==='fener'?0:2.4));m.m.visible=true}
 const aydinlik=n=>{if(n.kr){n.kr.n=null;n.kr.m.visible=false;n.kr=null}};
 /* ---------- direklerin davranışı ---------- */
-const hizKes=(a,dv)=>{const v=hypot(a.vx,a.vz);if(v<.1)return;const k=max(.35,1-dv/v);a.vx*=k;a.vz*=k;if(a.oy&&A)A.sars=max(A.sars,min(.75,dv*.13))};let A=null,AG=[],SU=null;
+const hizKes=(a,dv)=>{const v=hypot(a.vx,a.vz);if(v<.1)return;const mk=sqrt(900/max(500,a.m||900)),k=max(.35,1-dv*mk/v);/* ağır araç aynı engelde daha az yavaşlar */a.vx*=k;a.vz*=k;dv*=mk;if(a.oy&&A)A.sars=max(A.sars,min(.75,dv*.13))};let A=null,AG=[],SU=null;
 /* direğe çarpma haberi: araba ezilir, burnu dalar, tok ses çıkar (temas fizikte yok sayıldığı için haberi burası verir) */
 const tokat=(b,dv)=>{if(!b.oyuncu||!SU||dv<.8)return;const o={g:dv,k:1,ad:'direk2',x:b.px,y:b.py,z:b.pz,nx:b.nx,ny:0,nz:b.nz};for(const f of SU.olaylar)f('carp',o);const y=SU.yal,q=min(dv*2.2,20);if(y){const s=sin(A.h),c=cos(A.h);y.vr+=(b.nx*c-b.nz*s)*q*.16;y.vp-=(b.nx*s+b.nz*c)*q*.1}};
 /* o: esik eğilmenin başladığı hız, kop dibinden kopma hızı, y0 menteşe, L kıvrım boyu, H direğin boyu, dv hız kaybı, w,z sallanma frekansı ve sönümü, isikli */
@@ -211,7 +211,7 @@ function direk(o){const {esik,kop,y0=.42,L=.42,H,dv=2,w=9,z=.07,kol}=o;
   const dayan=(b,n)=>{if(!b.oyuncu||!A||A.gaz<.3||A.v<-.2)return 0;const d=n.dr,t=U.uT.value;if(!d||d.ser||d.ist)return 0;const dt=t-(d.dz??-9);if(!dt)return 0;d.dz=t;if(dt>.3){d.dy=0;return 0}d.dy+=dt;const yon=atan2(sin(A.h),cos(A.h))-n.h;d.ey=yon;oynat(n);buk(n,yon,dt*min(.9,3.6/esik));d.hiz=3;d.ust=max(d.ust||0,.1);if(d.dy<.45)return 0;d.dur=0;buk(n,yon,.75);d.hiz=3.2;d.gec=.9;d.ust=1.6;d.dy=0;if(o.isikli)d.ti=max(d.ti,.6),d.son=1;ses(n,.45,b);return 1};
   return{bag:1e9,wm:7,geri:aydinlik,
   vur(b,n){const a=b.a;let d=n.dr;if(d?.ser)return b.oyuncu&&d.t<.75?'gec':1;if(d?.gec>0)return'gec';const v=b.g;if(v<2.2&&dayan(b,n))return'gec';if(v<.8)return d?.dur?'gec':'kati';
-    const V=hypot(b.vx,b.vz),k=max(v,V*.8)*sqrt(min(1,b.m/900)),dx=V>1?b.vx/V:-b.nx,dz=V>1?b.vz/V:-b.nz,yon=atan2(dx,dz)-n.h;if(!d)d=n.dr={a:0,yon,hed:0,e:0,ev:0,ey:yon,gec:0,t:0,hiz:0,ti:0,ser:0,dur:0};
+    const V=hypot(b.vx,b.vz),k=max(v,V*.8)*min(1.35,sqrt(b.m/900)),dx=V>1?b.vx/V:-b.nx,dz=V>1?b.vz/V:-b.nz,yon=atan2(dx,dz)-n.h;if(!d)d=n.dr={a:0,yon,hed:0,e:0,ev:0,ey:yon,gec:0,t:0,hiz:0,ti:0,ser:0,dur:0};
     if(d.dur){// eğik direk: araba altından geçer ya da üstüne basar
       const s=(b.px-n.x)*sin(d.yon+n.h)+(b.pz-n.z)*cos(d.yon+n.h),h=y0+max(0,s-.1)/Math.tan(max(.05,d.a));if(s>.55){if(h>1.2)return'gec';const y=atan2(s,.22);if(y>d.hed+.02){d.hed=min(1.5,y);d.hiz=7;d.gec=.25;d.dur=0;d.ust=max(d.ust||0,.15);hizKes(a,min(1.2,V*.06));ses(n,.5,b);oynat(n)}else d.gec=.2;return'gec'}}
     d.ey=yon;oynat(n);
@@ -315,10 +315,15 @@ nesneTur('cit',{model:mCit,lod:[20,55,130],hx:1.45,hy:.62,hz:.05,m:38,bag:150,se
 nesneTur('cit2',{model:mCit2,lod:[16,46,110],hx:.52,hy:.55,hz:.04,m:6,bag:22,sek:.2,ses:AHS,kop(b,n){EF.kiymik?.(b.px,.5,b.pz,b.vx*.4,2.5,b.vz*.4,7,'#fbf8f1','ahsap')}});
 /* havuz: kopan küçük parçalar */
 nesneTur('kapak',{model:mKapak,lod:[14,40,80],hx:.29,hy:.07,hz:.29,m:2.4,sekil:'silindir',sek:.4,hs:.25,ds:.3,ses:'teneke'});nesneTur('kapak2',{model:mKapak2,lod:[14,40,80],hx:.31,hy:.03,hz:.32,m:1.8,sek:.25,hs:.5,ds:.6,ses:'plastik'});
-nesneTur('kutuk',{model:mKutuk,lod:[18,50,90],hx:.2,hy:.1,hz:.2,m:20});nesneTur('flans',{model:mFlans,lod:[18,50,90],hx:.2,hy:.03,hz:.2,m:8});
+nesneTur('kutuk',{model:mKutuk,lod:[18,50,90],hx:.2,hy:.1,hz:.2,m:20});nesneTur('akutuk',{model:mo((K,q)=>{K.m('ahsap',.9).g(new T.CylinderGeometry(.15,.26,.42,q?6:9),'#6b5f52',0,.21,0);K.m('ahsap',.8).g(new T.CylinderGeometry(.13,.15,.03,q?6:9),'#c9a878',0,.43,0);if(!q)for(let i=0;i<6;i++){const a=i*1.05+.3,r=.06+.035*(i%2);K.g(new T.ConeGeometry(.03,.13+.06*(i%3),4),'#dcc294',cos(a)*r,.5+.025*(i%3),sin(a)*r)}}),lod:[22,60,140],hx:.24,hy:.22,hz:.24,m:30});
+/* kırılan ağacın parçaları: gövdenin alt parçası (iki ucu kıymıklı), kopan dal */
+const kutM=(r0,r1,L,C)=>mo((K,q)=>{const n=q?6:9,m=C.length;K.m('ahsap',.95);for(let i=0;i<m;i++){const a=lerp(r0,r1,i/m),b=lerp(r0,r1,(i+1)/m);K.g(new T.CylinderGeometry(b,a,L/m,n,1,true),C[i],0,L*(i+.5)/m,0)}K.m('ahsap',.8);for(const s of[0,1]){const r=s?r1:r0;K.g(new T.CylinderGeometry(r*.94,r*.94,.02,n),'#d9bd8c',0,s?L:0,0);if(!q)for(let i=0;i<5;i++){const a=i*1.26+s,d=r*(.3+.3*(i%2));K.g(new T.ConeGeometry(.03,.14+.06*(i%3),4),'#e2c898',cos(a)*d,s?L+.07:-.07,sin(a)*d,0,s?0:PI)}}});
+nesneTur('agacKut',{model:kutM(.181,.158,1.08,['#75685a']),lod:[24,60,130],hx:.18,hy:.54,hz:.18,m:70,sekil:'silindir',sek:.12,sur:.7,ds:.8,wm:9,ses:AHS});
+nesneTur('palKut',{model:kutM(.25,.215,1.32,['#9c8a74','#84725f','#9c8a74','#84725f']),lod:[24,60,130],hx:.24,hy:.66,hz:.24,m:120,sekil:'silindir',sek:.1,sur:.7,ds:.8,wm:8,ses:AHS});
+nesneTur('dal',{model:mo((K,q)=>{K.m('ahsap',.95);K.cu([0,.05,-.62],[0,.07,.62],.045,'#6f6355',q?4:6,.028);if(q<2){K.cu([0,.06,.05],[.3,.16,.5],.026,'#6f6355',4,.014);K.cu([0,.06,-.25],[-.27,.14,.12],.024,'#6f6355',4,.012)}if(!q){K.m('yaprak',.7);for(const [x,y,z,a] of[[.3,.17,.5,.6],[.2,.13,.36,2.2],[-.27,.15,.12,4],[-.16,.11,0,5.2],[0,.08,.62,0],[.03,.08,.45,1.4]])K.ya(x,y,z,.24,'#5b8a3c',a,.25)}}),lod:[18,45,100],hx:.3,hy:.07,hz:.64,oy:.08,m:4,sek:.2,sur:.7,ds:1.4,hs:.4,ses:AHS});nesneTur('flans',{model:mFlans,lod:[18,50,90],hx:.2,hy:.03,hz:.2,m:8});
 nesneTur('tahta',{model:mTahta,lod:[12,34,70],hx:.45,hy:.012,hz:.045,m:1.6,sek:.3,hs:.25,ses:AHS});nesneTur('teneke',{model:mTeneke,lod:[8,20,40],hx:.033,hy:.057,hz:.033,m:.06,sekil:'silindir',sek:.45,hs:.3,ds:.8,ses:'teneke',golge:0});nesneTur('kagit',{model:mKagit,lod:[8,20,40],hx:.05,hy:.05,hz:.05,m:.03,sekil:'kure',sek:.2,sur:.8,hs:1.4,ds:2.5,ses:'dusme',golge:0});
 nesneTur('meyve',{model:mo((K,q)=>{K.m('plastik',.42,0,0,1).g(new T.IcosahedronGeometry(.062,q?1:2),'#ffffff',0,.062,0)}),lod:[10,28,60],hx:.062,hy:.062,hz:.062,m:.2,sekil:'kure',sek:.35,sur:.5,hs:.12,ds:.9,ses:'dusme'});nesneTur('karpuz',{model:mo((K,q)=>{const m=mKarpuz(q);m.translate(0,.15,0);K.m('plastik',.35).g(m,null)}),lod:[14,36,70],hx:.15,hy:.15,hz:.15,m:5,sekil:'kure',sek:.12,sur:.5,hs:.06,ds:.7,ses:'yumusak'});
-for(const [a,n] of[['kapak',8],['kapak2',8],['kutuk',10],['flans',4],['tahta',14],['teneke',18],['kagit',22],['meyve',34],['karpuz',8],['dkcati',2],['dkpano',2],['dkotur',2],['dkdirek',10],['tzyuz',2],['tzyan',4],['tzarka',2],['tzdirek',8],['tztente',2]])havuzKur(a,n);
+for(const [a,n] of[['kapak',8],['kapak2',8],['kutuk',10],['akutuk',14],['agacKut',8],['palKut',5],['dal',18],['flans',4],['tahta',14],['teneke',18],['kagit',22],['meyve',34],['karpuz',8],['dkcati',2],['dkpano',2],['dkotur',2],['dkdirek',10],['tzyuz',2],['tzyan',4],['tzarka',2],['tzdirek',8],['tztente',2]])havuzKur(a,n);
 
 /* ---------- ağaçlar: gövde sert, tepesi sallanır, yaprak döker ---------- */
 /* esya.js'teki yaprak malzemesi bu dört yeri sallar: x, z, güç, evre */
@@ -332,8 +337,40 @@ const KOY=[],dolu=(x,z,r)=>BOS.some(b=>hypot(b[0]-x,b[1]-z)<b[2]+r)||KOY.some(b=
 const ko=(ad,x,z,h=0,r=.4,renk,s=1,o={})=>{if(o.zor!==1&&dolu(x,z,r))return null;KOY.push([x,z,r]);const n=nesneEkle(ad,[[x,(o.y??zeminY(x,z))+(o.ust||0),z,h,s,renk]])[0];if(o.maske){n.maske=n.maske0=o.maske}return n};
 const LEV=[1,2,3,4,5,6,7],lev=i=>LEV.filter(k=>k!==i).reduce((a,k)=>a|1<<(k-1),0);
 const KUM=['#c8313a','#1f7a6d','#2b57a8','#d98a1f','#8a2f6b','#3f8f6a'],COPK=['#2f5d4a','#2b3a42','#3d4a3a'],KONT=['#2f6b3a','#2b57a8','#6a6e72','#a8622a'],MEY=['#f08a1d','#d3262f','#e8c22e','#7fae3a'];
-export function sokakKur({lamba,trafikL,bank,cop,saksi,duraklar,agac,palmiye,pazar,kafe}){krYap();AG=[...agac,...palmiye];
+/* ağaç, palmiye: yavaş çarpınca durdurur ve sallanır; hızlı çarpınca dibinden kırılır.
+   Kırılma: kütük yerde kalır, gövdenin alt parçası arabanın önünde fırlar, tepe (dallar, yapraklar) desteksiz kalıp ayrı devrilir, dallar ve yapraklar saçılır.
+   Eşik vuranın kütlesine bağlıdır: yarış arabası ekranda ~70 km/s'te, kamyon ~35'te kırar; hız kaybı da kütleyle azalır. */
+export const AKS=1.5,PKS=1.9;/* ağacın ve palmiyenin koptuğu yükseklik (esya.js tepe geometrisini buna göre keser) */
+const rk3=new T.Color;
+function agacKir(n,b,o){const V=hypot(b.vx,b.vz)||1,dx=b.vx/V,dz=b.vz/V,s=n.s,agr=b.m>3500,ch=cos(n.h),sh=sin(n.h);
+  n.sak=1;n.c.yok=1;gizle(n);parcaAt('akutuk',{x:n.x,y:n.y+.01,z:n.z,h:n.h,sabit:1,s:s*o.ks});
+  // alt gövde: tamponun vurduğu parça, arabanın önünde takla atarak gider
+  const kv=min(17,V*.62),kw=R(3,6)*min(1.6,V/18);
+  parcaAt(o.kut,{x:n.x+dx*.3,y:n.y+(.43*o.ks+o.kl/2)*s,z:n.z+dz*.3,h:n.h,s,gec:.5,vx:dx*kv+R(-.9,.9),vy:1.8+min(4,V*.09),vz:dz*kv+R(-.9,.9),wx:-dz*kw+R(-1,1),wz:dx*kw+R(-1,1),wy:R(-2,2)});
+  // tepe: altı gidince düşer; hafif araç altından geçerken geriye, ağır araç önüne katıp ileriye devirir
+  const uv=agr?min(7,V*.5):min(5,V*.17),w=agr?-R(1.2,1.7):R(1.25,1.9)*min(1.35,.6+V/40),yan=R(-.45,.45),T0=turler[o.ust],
+    u=parcaAt(o.ust,{x:n.x+o.ox*s*ch,y:n.y+(o.kes+T0.agir)*s,z:n.z-o.ox*s*sh,h:n.h,s,gec:.7,vx:dx*uv,vy:agr?1.2:.9,vz:dz*uv,wx:-dz*w+dx*yan,wz:dx*w+dz*yan,wy:R(-.25,.25)});
+  if(u){u.yT=0;if(o.renkli)for(const [g,i] of u.yer)if(g.instanceColor){g.setColorAt(i,rk3.set(n.renk||'#ffffff'));g.instanceColor.needsUpdate=true}}
+  for(let i=0,m=V>17?4:3;i<m;i++){const a=R(0,6.28),r=R(.3,1.2),q=[sin(a)*R(.2,.7),R(-.6,.6),cos(a)*R(.2,.7),R(.3,.9)],l=1/hypot(q[0],q[1],hypot(q[2],q[3]));parcaAt('dal',{x:n.x+cos(a)*r,y:n.y+(o.yc+R(-1.1,.3))*s,z:n.z+sin(a)*r,q:q.map(v=>v*l),s:R(.7,1.3),gec:.4,vx:b.vx*R(.12,.5)+R(-2.5,2.5),vy:R(.8,4.6),vz:b.vz*R(.12,.5)+R(-2.5,2.5),wx:R(-7,7),wy:R(-7,7),wz:R(-7,7)})}
+  yaprak(n.x,n.y+o.yc*s,n.z,b.vx*.12,b.vz*.12,26,o.yr);yaprak(n.x+dx*1.5,n.y+(o.yc-.8)*s,n.z+dz*1.5,b.vx*.22,b.vz*.22,14,o.yr);
+  EF.kiymik?.(n.x,n.y+.8,n.z,b.vx*.4,3.4,b.vz*.4,18,'#d9bd8c','ahsap');EF.kiymik?.(n.x,n.y+.45,n.z,b.vx*.25,2.2,b.vz*.25,10,'#5f4a38','ahsap');EF.toz?.(n.x,n.z,n.y,dx*3,dz*3,2);
+  const dv=min(V*.45,o.E/b.m);hizKes(b.a,dv);tokat(b,dv*1.4);sesCal(AHS,1,n.x,n.z);sesCal('direk',.75,n.x,n.z,n);oynat(n)}
+const agacTur=(ad,parca,H,m,o)=>nesneTur(ad,{parca,hx:o.r,hy:H/2,hz:o.r,oy:H/2,agir:H*.52,sekil:'silindir',m,bag:1e9,sek:.08,sur:.75,ses:AHS,
+  vur(b,n){if(n.sak)return'gec';const V=hypot(b.vx,b.vz),k=max(b.g,V*.6),J=k/(1/b.m+1/1200)*(b.oyuncu?2:1);if(J>=o.J*n.s*n.s){agacKir(n,b,o);return'gec'}
+    if(b.g>1.2&&!(n.sT>U.uT.value)){n.sT=U.uT.value+.3;agacCarp(n.x,n.z,b.g,b.vx,b.vz)}return 1}});
+/* devrilen tepe: yere vurunca yaprak döker, hışırdar */
+const ustTur=(ad,parca,o)=>nesneTur(ad,{parca,sekil:'silindir',sek:.04,sur:.95,hs:.2,ds:.3,wm:3.4,vym:4,ses:'yumusak',...o,
+  carp(n,g){const c=n.c;if(g<2.2||n.yT>U.uT.value||!c)return;n.yT=U.uT.value+.4;const R1=c.R,y=o.yy*n.s;yaprak(c.x+R1[1]*y,c.y+R1[4]*y+.3,c.z+R1[7]*y,c.vx*.3,c.vz*.3,min(22,5+g*2)|0,o.yr);sesCal('yumusak',min(1,g/8),c.x,c.z);if(g>3.5)EF.toz?.(c.x+R1[1]*y,c.z+R1[7]*y,zeminY(c.x,c.z),0,0,2)}});
+export function sokakKur({lamba,trafikL,bank,cop,saksi,duraklar,agac,palmiye,pazar,kafe,bitki}){krYap();AG=[...agac,...palmiye];
   for(const a of AG)KOY.push([a[0],a[2],.35]);
+  if(bitki){const PY=['#3f6b26','#6f9a3e','#86ab49'];
+    agacTur('agac',bitki.agac,5.6,340,{r:.17,J:11300,E:2600,ks:1,kl:1.08,kut:'agacKut',ust:'agacUst',kes:AKS,ox:0,yc:4.4,renkli:1});
+    agacTur('palmiye',bitki.palmiye,8.4,430,{r:.22,J:14000,E:3300,ks:1.3,kl:1.32,kut:'palKut',ust:'palUst',kes:PKS,ox:.55*(PKS/8.6)**2,yc:7.8,yr:PY});
+    // tepenin yere değen noktaları: kırık uç, dal uçları, yaprak yumağının içi (yapraklar yere gömülür, dallar taşır)
+    const DAL=[[.3,1.9,.75],[2.3,1.7,.85],[4.3,1.8,.7],[1.3,1.4,1.2],[5.4,1.5,1.05]].map(([a,l,e])=>[cos(a)*l*cos(e)*.85,2.5-AKS+sin(e)*l*1.25*.85,sin(a)*l*cos(e)*.85]).flat();
+    ustTur('agacUst',bitki.agacUst,{hx:.32,hy:2.3,hz:.32,oy:2.3,agir:2,m:150,yy:1.6,nok:nk(2,hal(.14,0,3),DAL,hal(1,3.5,5),[0,4.6,0])});
+    ustTur('palUst',bitki.palUst,{hx:.26,hy:3.4,hz:.26,oy:3.4,agir:4.1,m:260,yy:2.6,yr:PY,nok:nk(4.1,hal(.2,0,3),hal(.2,3.3,3),hal(1.2,6.3,5).map((v,i)=>i%3?v:v+.5),[.5,7.3,0])});
+    havuzKur('agacUst',6);havuzKur('palUst',4);nesneEkle('agac',agac);nesneEkle('palmiye',palmiye)}
   for(const [x,y,z,h] of lamba){const f=x<-189&&x>-190,n=ko(f?'fener':'lamba',x,z,h,.3,null,1,{zor:1,maske:f?0:rs()<.3?0:1});if(!f&&n.maske===1)n.maske0=1}
   for(const [x,y,z,h,,,g] of trafikL)ko('trafikL',x,z,h,.35,null,1,{zor:1}).sina=g;
   for(const [x,y,z,h] of bank)ko('bank',x,z,h,.7,null,1,{y,zor:1});for(const [x,,z,h] of cop)ko('cop',x,z,h,.34,sec(COPK));for(const [x,,z,h] of saksi)ko('saksi',x,z,h,.62);

@@ -1,7 +1,8 @@
 /* Kayıp Albüm – ekran: harita, gösterge, telsiz, anı kartı, albüm, dokunmatik kumanda */
-import {T,PI,$,clamp,lerp,sst,cvs,tex,cam} from './cekirdek.js';
+import {T,PI,$,clamp,lerp,sst,cvs,tex,cam,ren} from './cekirdek.js';
 import {DN,RD,BC,BH,HW,OZEL,ISKELE} from './sehir.js';
 import {A,giris,ayar,KMH,VT,kam} from './surus.js';
+import {H,havuzKur,kaynak} from './havuz.js';
 import {egim,KIPLER,deger,yenidenSor,dokunmatik,giris as girisli} from './egim.js';
 import {cal,sesA,sesDurum,sesBaslat,konus,konusSus} from './ses.js';
 
@@ -20,7 +21,13 @@ const CIZ=[()=>kp('#6fb7e8','#ffe1a8','#e8b878',x=>{yu(x,350,110,44,'#fff3c4');x
 const CA=['Kumsal','Waffle molası','Stadyum','Okul yolu','Parkta','Kupa','Dönme dolap','Yılbaşı ağacı','Evimiz'];
 export const paket=(()=>{const R=window.RESIM;if(R?.ani?.length>=9)return{var:1,...R};const L=CIZ.map((f,i)=>({src:f().toDataURL('image/jpeg',.9),ad:CA[i],tarih:'31 Aralık'}));return{ad:'ŞİMŞEK',no:'10',muh:{ad:'Mühendis'},str:{ad:'Strateji'},ani:L,album:[]}})();
 export const resimler={ani:[],album:[]};
-const yukle=(o,yer,i)=>new Promise(r=>{const m=new Image;m.onload=()=>{const t=yer[i]=tex(cvs(m.width,m.height,x=>x.drawImage(m,0,0))),a=o.or=m.width/m.height,[u,v]=t.userData.od=o.od||[.5,.55],kx=Math.min(1,4/3/a),ky=Math.min(1,a*.75);t.repeat.set(kx,ky);t.offset.set(clamp(u-kx/2,0,1-kx),clamp(v-ky/2,0,1-ky));r()};m.onerror=()=>{yer[i]=tex(CIZ[i%9]());r()};m.src=o.src});
+/* fotoğrafın dokusu: havuzdaysa önce iner ve açılır. Açılamazsa null döner, yerindeki fotoğraf kalır */
+const doku=u=>new Promise(r=>{const m=new Image;m.onload=()=>r(tex(cvs(m.width,m.height,x=>x.drawImage(m,0,0))));m.onerror=()=>r(null);m.src=u});
+export const dokuAl=o=>o.t?Promise.resolve(o.t):o.tp??=(async()=>{const u=await kaynak(o),t=u&&await doku(u);o.tp=null;if(!t)return null;const a=o.or=t.image.width/t.image.height,[p,v]=t.userData.od=o.od||[.5,.55],kx=Math.min(1,4/3/a),ky=Math.min(1,a*.75);t.repeat.set(kx,ky);t.offset.set(clamp(p-kx/2,0,1-kx),clamp(v-ky/2,0,1-ky));ren.initTexture(t);return o.t=t})();
+/* kullanılmayan dokular ekran kartında yer tutmasın */
+export const dokuBirak=kal=>{for(const o of H)if(o?.t&&!kal.has(o.i)){o.t.dispose();o.t=null}};
+havuzKur(paket);
+const yukle=async(o,yer,i)=>{yer[i]=await dokuAl(o)||(o.t=tex(CIZ[i%9]()))};
 export const resimHazir=Promise.all([...paket.ani.map((o,i)=>yukle(o,resimler.ani,i)),...(paket.album||[]).map((o,i)=>yukle(o,resimler.album,i))]);
 
 /* ---------- kumanda ---------- */
@@ -30,9 +37,10 @@ const T1={};// parmak → parça
 const birakL=[],birak=()=>{for(const f of birakL)f()};for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(!e.touches.length)birak()},{passive:true});addEventListener('pagehide',birak);document.addEventListener('visibilitychange',()=>{if(document.hidden)birak()});
 const pedal=(id,ac,kapa)=>{const e=$(id),s=new Set;e.addEventListener('pointerdown',v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId)}catch(_){}s.add(v.pointerId);e.classList.add('bas');ac(v,e)});e.addEventListener('pointermove',v=>s.has(v.pointerId)&&ac(v,e));for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,v=>{if(s.delete(v.pointerId)&&!s.size){e.classList.remove('bas');kapa(e)}});birakL.push(()=>{if(s.size){s.clear();e.classList.remove('bas');kapa(e)}})};
 pedal('gaz',()=>{giris.gaz=1;$('gaz').classList.remove('ilk')},()=>giris.gaz=0);pedal('fren',()=>giris.fren=1,()=>giris.fren=0);pedal('tur',()=>{giris.turbo=1;giris.gaz=1},()=>{giris.turbo=0;if(!$('gaz').classList.contains('bas'))giris.gaz=0});
+pedal('elf',()=>giris.el=1,()=>giris.el=0);
 pedal('dir',(v,e)=>{const r=e.getBoundingClientRect(),q=(v.clientX-r.left)/r.width*2-1;giris.dir=Math.abs(q)<.06?0:Math.sign(q)*clamp(.34+(Math.abs(q)-.06)*1.15,0,1);e.classList.toggle('sol',giris.dir<0);e.classList.toggle('sag',giris.dir>0)},e=>{giris.dir=0;e.classList.remove('sol','sag')});
 const tus={};export const komut={};
-const klavye=()=>{const l=tus.ArrowLeft||tus.KeyA,r=tus.ArrowRight||tus.KeyD;giris.dir=(r?1:0)-(l?1:0);giris.gaz=tus.ArrowUp||tus.KeyW||tus.ShiftLeft||tus.ShiftRight?1:0;giris.fren=tus.ArrowDown||tus.KeyS||tus.Space?1:0;giris.turbo=tus.ShiftLeft||tus.ShiftRight?1:0};
+const klavye=()=>{const l=tus.ArrowLeft||tus.KeyA,r=tus.ArrowRight||tus.KeyD;giris.dir=(r?1:0)-(l?1:0);giris.gaz=tus.ArrowUp||tus.KeyW||tus.ShiftLeft||tus.ShiftRight?1:0;giris.fren=tus.ArrowDown||tus.KeyS?1:0;giris.el=tus.Space?1:0;giris.turbo=tus.ShiftLeft||tus.ShiftRight?1:0};
 /* menülerde tuşla ve oyun koluyla gezinme: en üstteki pencerenin düğmeleri arasında, basılan yöndeki en yakın düğmeye geçilir */
 const KAT=['#gHar.ac','#kSon.ac','#kTr.ac','#dur.yaris-sonu','#kart.ac','#album.ac','#lis.ac','#bolum.ac','#gez.ac','#kupa.ac .kO','#kupa.ac .kG','#kupa.ac','#dur:not(.yok)','#menu:not(.yok)'];let od=null;
 const ustK=()=>{for(const s of KAT){const e=document.querySelector(s);if(e)return e}return null},gorn=b=>{if(b.disabled)return 0;const r=b.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(b).visibility!=='hidden'};
@@ -45,7 +53,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;if(/^(Arrow|Space)/.test(e.cod
 /* oyun kolu */
 let kolV=0,kolYok=0,kolB=0,kolZ=0;/* menü açıkken: yön gezinir, A seçer, B geri, omuz düğmeleri kupa değiştirir, Start mola */
 const kolMenu=g=>{const b=i=>g.buttons[i]?.pressed?1:0,x=g.axes[0]||0,y=g.axes[1]||0,m=b(12)|y<-.6?1:b(13)|y>.6?2:b(14)|x<-.6?4:b(15)|x>.6?8:0,q=m|b(0)<<4|b(1)<<5|b(4)<<6|b(5)<<7|b(9)<<8,y2=q&~kolB,t=performance.now();if(y2&256)komut.dur?.();if(ustK()){if(m&&(y2&15||t-kolZ>330)){kolZ=t+(y2&15?90:0);gez(m===4?-1:m===8?1:0,m===1?-1:m===2?1:0)}if(y2&16&&!secim())komut.tamam?.();if(y2&32)geriD();if(y2&192)komut.sekme?.(y2&128?1:-1)}kolB=q};
-export function kolTik(){let g;if(kolYok)return;try{g=[...(navigator.getGamepads?.()||[])].find(Boolean)}catch(_){kolYok=1}/* çerçeve içinde yasaksa hata verir */if(!g)return;kolMenu(g);const x=Math.abs(g.axes[0])>.12?g.axes[0]:(g.buttons[15]?.pressed?1:0)-(g.buttons[14]?.pressed?1:0),b=i=>g.buttons[i]?.value||0,q=Math.abs(x)+b(7)+b(6)+b(0)+b(1);if(q>.05||kolV){giris.dir=x;giris.gaz=Math.max(b(7),b(0));giris.fren=Math.max(b(6),b(1));giris.turbo=b(5)||b(2)?1:0;if(giris.turbo)giris.gaz=1}kolV=q>.05}
+export function kolTik(){let g;if(kolYok)return;try{g=[...(navigator.getGamepads?.()||[])].find(Boolean)}catch(_){kolYok=1}/* çerçeve içinde yasaksa hata verir */if(!g)return;kolMenu(g);const x=Math.abs(g.axes[0])>.12?g.axes[0]:(g.buttons[15]?.pressed?1:0)-(g.buttons[14]?.pressed?1:0),b=i=>g.buttons[i]?.value||0,q=Math.abs(x)+b(7)+b(6)+b(0)+b(1)+b(3)+b(4);if(q>.05||kolV){giris.dir=x;giris.gaz=Math.max(b(7),b(0));giris.fren=Math.max(b(6),b(1));giris.turbo=b(5)||b(2)?1:0;giris.el=b(3)||b(4)?1:0;if(giris.turbo)giris.gaz=1}kolV=q>.05}
 /* eğerek sürüş: direksiyonda parmak, tuş ya da oyun kolu varsa onlar geçerlidir. Ekrandaki direksiyonun çizgisi eğimi gösterir */
 let egA=0,egG='';export function egimTik(dt){const d=$('dir'),v=deger(dt),elde=d.classList.contains('bas')||tus.ArrowLeft||tus.ArrowRight||tus.KeyA||tus.KeyD||kolV;
   if(v===null){if(egA){egA=0;d.classList.remove('egik');if(!elde){giris.dir=0;d.classList.remove('sol','sag')}}return}
@@ -73,13 +81,19 @@ export const film=v=>{$('film').classList.toggle('ac',!!v);if(!v)$('alty').textC
 export function buyuk(m,alt=''){const e=$('buyuk');e.classList.remove('ac');e.textContent=m;if(alt){const s=document.createElement('small');s.textContent=alt;e.append(s)}void e.offsetWidth;e.classList.add('ac')}
 export const cubuk=v=>{$('cubuk').classList.toggle('yok',v===null);if(v!==null)$('cubuk').firstElementChild.style.transform=`scaleX(${clamp(v,0,1)})`};
 export const sureYaz=v=>{const e=$('sure');e.classList.toggle('yok',v===null);if(v!==null){e.textContent=Math.max(0,Math.ceil(v));e.classList.toggle('az',v<10)}};
-const pol=o=>{const d=document.createElement('div'),dk=o.or<1;d.className='pol'+(dk?' dik':'');const i=document.createElement('img');i.alt=o.ad;i.src=o.src;{const k=(o.or||1)/(dk?.75:4/3);if(o.od&&k<1)i.style.objectPosition=`50% ${clamp((1-o.od[1]-k/2)/(1-k),0,1)*100}%`}const h=document.createElement('h3');h.textContent=o.ad;const t=document.createElement('time');t.textContent=o.tarih;d.append(i,h,t);return d};
+const pol=o=>{const d=document.createElement('div'),dk=o.or<1;d.className='pol'+(dk?' dik':'');const i=document.createElement('img');i.alt=o.ad;if(o.src)i.src=o.src;else kaynak(o).then(u=>{if(u)i.src=u});{const k=(o.or||1)/(dk?.75:4/3);if(o.od&&k<1)i.style.objectPosition=`50% ${clamp((1-o.od[1]-k/2)/(1-k),0,1)*100}%`}const h=document.createElement('h3');h.textContent=o.ad;const t=document.createElement('time');t.textContent=o.tarih;d.append(i,h,t);return d};
 export function kart(o,ust,bas,metin,dug='Devam'){return new Promise(r=>{const k=$('kart');k.querySelector('.pol').replaceWith(pol(o));k.querySelector('small').textContent=ust;k.querySelector('h2').textContent=bas;k.querySelector('p').textContent=metin;const b=k.querySelector('button');b.textContent=dug;b.onclick=null;komut.tamam=null;requestAnimationFrame(()=>requestAnimationFrame(()=>k.classList.add('ac')));let bit=0;const son=()=>{if(bit||!k.classList.contains('ac'))return;bit=1;b.onclick=null;komut.tamam=null;k.classList.remove('ac');cal('tus');konusSus();setTimeout(r,260)};setTimeout(()=>{b.onclick=son;komut.tamam=son},650);konus(metin,1)})}
 
 /* ---------- albüm ---------- */
+/* menünün köşesinde her açılışta başka bir fotoğraf durur */
+export const menuFoto=o=>{const e=$('mFot');e.textContent='';if(o&&paket.var)kaynak(o).then(u=>{if(!u)return;const p=pol(o);p.classList.remove('dik');if(o.od)p.querySelector('img').style.objectPosition=`${o.od[0]*100}% ${(1-o.od[1])*100}%`;e.replaceChildren(p)})};
+/* L: bulunan fotoğraflar, eskiden yeniye; top: havuzdaki sayı (eksikler "?" olarak durur); son: hikâyenin bitişi */
 let sf=0,kpT=null;
-export function albumAc(bulunan,ek,son=0){return new Promise(r=>{const L=[],dk=q=>q&&q.dk;paket.ani.forEach((o,i)=>L.push({o,v:bulunan.includes(i),dk:o.or<1}));(paket.album||[]).forEach((o,i)=>L.push({o,v:ek.includes(i),dk:o.or<1}));L.push({son:1,dk:1});while(L.length%4)L.push(null);const N=L.length/4;sf=0;
+export function albumAc({L:B=[],top=0,son=0}={}){return new Promise(r=>{const L=B.map(o=>({o,v:1,dk:o.or<1})),dk=q=>q&&q.dk;let ek=Math.max(0,top-B.length);if(ek)do{L.push({});ek--}while(ek&&L.length%4!==2);while(L.length%4!==2)L.push(null);L.push({son:1,dk:1},null);const N=L.length/4,Y=[...new Set(B.map(o=>o.y))].filter(Boolean),yk=$('aYil'),yb=y=>Math.max(0,L.findIndex(e=>e?.o?.y===y))/4|0;sf=0;
+  yk.textContent='';if(Y.length>1&&N>2)for(const y of Y){const b=document.createElement('button');b.textContent=y;b.onclick=()=>{const s=yb(y);if(s!==sf){const g=s>sf?1:-1;sf=s;koy(g);cal('tus')}};yk.append(b)}
+  $('aSay').textContent=top?`${B.length} / ${top} anı`:'';
   const koy=yon=>{const d=$('album').querySelector('.def');d.textContent='';for(const [k,c] of[['l',0],['r',2]]){const s=document.createElement('div');const A2=L[sf*4+c],B2=L[sf*4+c+1];s.className='syf '+k+(yon&&(yon>0?k==='r':k==='l')?' gel':'')+(dk(A2)&&(dk(B2)||!B2)?B2?' yan':' tek':'');for(const e of[A2,B2]){if(!e)continue;const q=document.createElement('div');q.className='res';if(e.v)q.append(pol(e.o));else{const p=document.createElement('div');p.className='pol'+(e.dk?' dik':'');const b=document.createElement('div');b.className='bosr';b.textContent=e.son?'Bu akşamın fotoğrafı buraya gelecek':'?';const h=document.createElement('h3'),t=document.createElement('time');h.textContent=e.son?'Sıradaki anı':'Kayıp anı';t.textContent=e.son?'31 Aralık 2026':'';p.append(b,h,t);q.append(p)}s.append(q)}d.append(s)}
+    {const g=L.slice(sf*4,sf*4+4).filter(e=>e?.o).map(e=>e.o.y);[...yk.children].forEach((b,i)=>b.classList.toggle('simdi',g.includes(Y[i])))}for(const e of L.slice(sf*4+4,sf*4+8))if(e?.o)kaynak(e.o);// sonraki sayfa önceden insin
     $('aGer').style.visibility=sf?'':'hidden';$('aIle').style.visibility=sf<N-1?'':'hidden'};koy(0);
   $('aGer').onclick=()=>{if(sf){sf--;koy(-1);cal('geri')}};$('aIle').onclick=()=>{if(sf<N-1){sf++;koy(1);cal('tus')}};$('aKap').textContent=son?'Bitir':'Kapat';kpT=()=>{$('album').classList.remove('ac');cal('geri');kpT=null;r()};$('aKap').onclick=()=>kpT?.();$('album').classList.add('ac')})}
 
@@ -98,7 +112,8 @@ const hx=$('harita').firstElementChild.getContext('2d');
 export function harita(yol,hedef,digerleri,o=1.32){const w=344,c=w/2;hx.setTransform(1,0,0,1,0,0);hx.fillStyle='#2f7f9a';hx.fillRect(0,0,w,w);const h=kam.mod||kam.sinema?A.h:kam.yon;hx.translate(c,c+34);hx.scale(o,o);hx.rotate(h+PI);hx.translate(-A.x*2,-A.z*2);const H=DN.harita;if(H){hx.fillStyle=H.zemin;hx.fillRect(A.x*2-900,A.z*2-900,1800,1800);hx.drawImage(H.c,H.x*2,H.z*2,H.w*2,H.h*2)}else hx.drawImage(hC,-660,-500);
   if(yol?.length>1){hx.lineJoin=hx.lineCap='round';for(const [k,l] of[['#12101c',15],['#ffb30f',9]]){hx.strokeStyle=k;hx.lineWidth=l;hx.beginPath();yol.forEach((p,i)=>hx[i?'lineTo':'moveTo'](p[0]*2,p[1]*2));hx.stroke()}}
   for(const d of digerleri||[]){hx.fillStyle=d.c;hx.beginPath();hx.arc(d.x*2,d.z*2,d.r||8,0,7);hx.fill();hx.strokeStyle='#fff';hx.lineWidth=2.5;hx.stroke()}
-  hx.setTransform(1,0,0,1,0,0);if(hedef){const q=(a,b)=>{const u=(a-A.x)*2*o,v=(b-A.z)*2*o,r=h+PI;return[u*Math.cos(r)-v*Math.sin(r),u*Math.sin(r)+v*Math.cos(r)]};let [X,Y]=q(hedef.x,hedef.z);Y+=34;const L=Math.hypot(X,Y),M=c-20;if(L>M){X*=M/L;Y*=M/L}hx.save();hx.translate(c+X,c+Y);hx.rotate(PI/4);hx.fillStyle='#12101c';hx.fillRect(-14,-14,28,28);hx.fillStyle='#ffb30f';hx.fillRect(-10,-10,20,20);hx.restore()}
+  hx.setTransform(1,0,0,1,0,0);const q=(a,b)=>{const u=(a-A.x)*2*o,v=(b-A.z)*2*o,r=h+PI;return[u*Math.cos(r)-v*Math.sin(r),u*Math.sin(r)+v*Math.cos(r)]};/* haritaya sığmayan gizli fotoğrafların yönü kenarda durur */for(const d of digerleri||[])if(d.kn){let [X,Y]=q(d.x,d.z);Y+=34;const L=Math.hypot(X,Y),M=c-15;if(L>M){hx.fillStyle=d.c;hx.beginPath();hx.arc(c+X*M/L,c+Y*M/L,8,0,7);hx.fill();hx.strokeStyle='#fff';hx.lineWidth=2.5;hx.stroke()}}
+  if(hedef){let [X,Y]=q(hedef.x,hedef.z);Y+=34;const L=Math.hypot(X,Y),M=c-20;if(L>M){X*=M/L;Y*=M/L}hx.save();hx.translate(c+X,c+Y);hx.rotate(PI/4);hx.fillStyle='#12101c';hx.fillRect(-14,-14,28,28);hx.fillStyle='#ffb30f';hx.fillRect(-10,-10,20,20);hx.restore()}
   hx.save();hx.translate(c,c+34);if(!kam.mod)hx.rotate(-(A.h-h));hx.fillStyle='#fff';hx.strokeStyle='#e3132c';hx.lineWidth=5;hx.beginPath();hx.moveTo(0,-19);hx.lineTo(13,15);hx.lineTo(0,8);hx.lineTo(-13,15);hx.closePath();hx.fill();hx.stroke();hx.restore()}
 
 /* ekrandaki hedef işareti */

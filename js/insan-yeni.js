@@ -139,7 +139,7 @@ const bakis=(p,x,z,y=1.5)=>{const a=aci(atan2(x-p.X,z-p.Z)-p.dh);p.yb=abs(a)>2.1
 /* kolla gösterme ve kafa sallama duruşun üstüne biner */
 const tepki=p=>{if(p.is==='gos'&&p.dt>.6){p.ih=1;p.ik=klip.gos;p.ikol=1}else if(p.is==='bsal')p.yb+=sin(p.dt*8)*.42};
 const L=[];let sayac=0;
-export function yayaTik(dt,A,K,yon){sayac++;const fx=sin(A.h),fz=cos(A.h),hz=abs(A.v),y1=A.v>=0?1:-1,ad=kalite.ad??2,NM=[26,36,44,48][ad],NYK=[4,7,10,12][ad],YU=[10,13,17,21][ad],yr=YR&&YR.acik;L.length=0;izl=0;for(const p of yayalar)if(p.du===3)izl++;
+export function yayaTik(dt,A,K,yon){sayac++;const fx=sin(A.h),fz=cos(A.h),hz=abs(A.v),y1=A.v>=0?1:-1,ad=kalite.ad??2,NM=[26,36,44,48][ad],NYK=[4,7,10,12][ad],YU=[10,13,17,21][ad],yr=YR&&YR.acik,uzA=max(0,(A.hz||2.3)-2.3),enA=(A.OL?A.OL.W:.98)+.4,enF=max(0,enA-1.35);L.length=0;izl=0;for(const p of yayalar)if(p.du===3)izl++;
   const yk=abs((A.vx||0)*fz-(A.vz||0)*fx);if(yk>1.2)TE.push([A.x,A.z,A.vx,A.vz,2.2]); // yana kayan, savrulan araba
   if(sayac===2)sahilKisi();let OLs=null;if(OL&&(OL[0]-=dt)<=0){OLs=OL[1]?1:2;OL=null}
   for(const g of GR)if(g.yak){grupTik(g,dt);g.yak=0}
@@ -150,14 +150,16 @@ export function yayaTik(dt,A,K,yon){sayac++;const fx=sin(A.h),fz=cos(A.h),hz=abs
     if(p.dh===undefined)p.dh=h;let X=x+p.ox,Z=z+p.oz,hd=h,don=3.6;const dx=X-A.x,dz=Z-A.z,il=(dx*fx+dz*fz)*y1,ya=dx*fz-dz*fx,ay=abs(ya),da=hypot(dx,dz);const eX=p.X,eZ=p.Z;p.X=X;p.Z=Z;p.yb=0;p.pb=0;p.ih=0;if(p.sog>0)p.sog-=dt;if(p.sev>0)p.sev-=dt;if(p.g)p.g.yak=1;
     /* arabadan ve savrulan cisimlerden kaç */
     let teh=0,tx=0,tz=0;
-    const tehl=hz>1.2&&il>-3.2&&il<4.6+hz*1.3&&ay<(p.du===1?3.25:2.75);if(!tehl)p.gc=undefined;
+    const tehl=hz>1.2&&il>-3.2-uzA&&il<4.6+uzA+hz*1.3&&ay<(p.du===1?3.25:2.75)+enF;if(!tehl)p.gc=undefined;
     if(tehl&&p.du!==1&&il>7.5&&il/hz>1.02&&(p.gc??=.04+p.r*.26)>0){p.gc-=dt;p.gor=.25}// önce fark eder: herkes aynı anda fırlamaz
-    else if(tehl){if(p.du!==1){let s=ay<.35?(p.r>.5?1:-1):ya>=0?1:-1;const yer=s=>!duvar(X+fz*s*(2.9-ya*s),Z-fx*s*(2.9-ya*s));if(!yer(s)&&yer(-s)&&(2.6+ay)/5.6<il/max(hz,1)+.1)s=-s;p.sy=s;p.sert=hz}const s=p.sy,ih=max(0,3.4-ya*s),q=clamp(ih/max(.22,il/max(hz,1)-.25),2.3,6.6);tx=fz*s*q;tz=-fx*s*q;teh=1}
+    else if(tehl){if(p.du!==1){let s=ay<.35?(p.r>.5?1:-1):ya>=0?1:-1;const yer=s=>!duvar(X+fz*s*(2.9-ya*s),Z-fx*s*(2.9-ya*s));if(!yer(s)&&yer(-s)&&(2.6+ay)/5.6<il/max(hz,1)+.1)s=-s;p.sy=s;p.sert=hz}const s=p.sy,ih=max(0,3.4-ya*s),q=clamp(ih/max(.22,(il-uzA)/max(hz,1)-.25),2.3,8);tx=fz*s*q;tz=-fx*s*q;teh=1}
     for(const q of TE){const rx=X-q[0],rz=Z-q[1],sp=hypot(q[2],q[3]),r=q[4],d=hypot(rx,rz)||.01;if(d>r+3+sp*1.2)continue;if(sp>.6){const a=(rx*q[2]+rz*q[3])/sp,b=(rx*q[3]-rz*q[2])/sp;if(a>-r&&a<r+1.2+sp*1.1&&abs(b)<r+1){const s=b>=0?1:-1,w=clamp((r+1.5-abs(b))/max(.2,a/sp-.2),2.3,6.6);tx+=q[3]/sp*s*w;tz-=q[2]/sp*s*w;teh=1;p.sert=max(p.sert||0,sp)}}if(d<r+.45){p.ox+=rx/d*(r+.45-d);p.oz+=rz/d*(r+.45-d)}}
     if(teh){if(p.du!==1){p.kt=0;p.zv=p.sert>9&&p.k!==p.yk?.07+.09*p.r:0}p.du=1;p.dt=.3}
     if(p.du===1){p.kt+=dt;if(!teh)p.dt-=dt;const e=min(1,dt*(p.kt<.12?6:11));p.vx+=(tx-p.vx)*e;p.vz+=(tz-p.vz)*e;p.ox+=p.vx*dt;p.oz+=p.vz*dt;const q=hypot(p.vx,p.vz);if(q>.9&&!p.eng){hd=atan2(p.vx,p.vz);don=15;const k=q>4.4?klip.mh:bul(p,'k');oyna(p,k,clamp(q/(govde[p.tip].hz[k.ad]*p.bo),.55,1.5),p.yk?.34:.16);bakis(p,A.x,A.z,.8)}else{hd=atan2(A.x-X,A.z-Z);don=7;oyna(p,bul(p,'dur'),1,.25)}
       if(p.dt<=0){p.vx=p.vz=0;p.du=2;p.dt=p.sert>4?rr2(3,5.2):rr2(.5,1.1);{const q=R0();p.is=p.sert>4?(p.cocuk?(q<.4?'tez':q<.7?'gos':'bak'):q<.34?'kiz':q<.56?'gos':q<.8?'bsal':'bak'):'dur'}}}
-    if(il>-3.3&&il<3.6&&ay<1.7&&hz>.05&&p.du!==1){p.du=1;p.dt=.3;p.sy=ya>=0?1:-1;p.kt=0;p.sert=hz}
+    /* kimse ezilmez: aracın gövdesine giren yaya yandan dışarı alınır */
+    if(!A.hava&&hz>.05&&abs(il)<(A.hz||2.4)+.4&&ay<enA&&abs((p.Y||0)-(A.y||0))<1.2){let s=ya>=0?1:-1;const k=enA-ay;if(duvar(X+fz*s*k,Z-fx*s*k))s=-s;const m=s===(ya>=0?1:-1)?k:enA+ay;p.ox+=fz*s*m;p.oz-=fx*s*m;p.X=X=x+p.ox;p.Z=Z=z+p.oz;p.sy=s;if(p.du!==1){p.du=1;p.dt=.3;p.kt=0;p.sert=hz}}
+    if(il>-3.3-uzA&&il<3.6+uzA&&ay<1.7+enF&&hz>.05&&p.du!==1){p.du=1;p.dt=.3;p.sy=ya>=0?1:-1;p.kt=0;p.sert=hz}
     const ax=atan2(A.x-X,A.z-Z);
     if(p.du===2){p.dt-=dt;hd=ax;don=6;oyna(p,bul(p,p.is),1,.35);bakis(p,A.x,A.z,.8);tepki(p);if(p.dt<=0){p.du=0;p.sog=rr2(6,14)}}
     else if(p.du===3){p.dt-=dt;hd=ax;don=4.5;oyna(p,bul(p,p.is),1,.35);bakis(p,A.x,A.z,.7);tepki(p);if(p.dt<=0||da>(p.uz||24)){p.du=0;p.sog=rr2(12,28)}}

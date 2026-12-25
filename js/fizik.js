@@ -120,8 +120,8 @@ function karar(a,c,nx,ny,nz,px,py,pz,s){// n: c'den a'ya
   if(a.kin===1&&c.m>200&&(g>1.5||S.d>.12))uyandir(a);
   if(c.uyku&&c.kin!==2){const k=a.m/(a.m+c.m);if(a.oy&&(g>.06||a.vx*a.vx+a.vz*a.vz>.01)||g*k>.17||k>.15&&vx*vx+vy*vy+vz*vz>.16)uyandir(c);else return 2}return 1}
 
-function oyuncuCarp(c){if(!c.var||c.py-c.H>OY.y0+1.05||c.py+c.H<OY.y0+.04)return;const fx=sin(OY.h),fz=cos(OY.h),R=c.L+c.W+4;if(abs(c.px-OY.x)>R||abs(c.pz-OY.z)>R)return;
-  for(let i=0;i<4;i++){const s=GV[i][0],r=GV[i][1],x=OY.x+fx*s,z=OY.z+fz*s;if(!daireP(x,z,r,c))continue;let nx=S.nx,nz=S.nz,ny=0,d=S.d,py=clamp(i?.46:.3,c.py-c.H-OY.y0,c.py+c.H-OY.y0)+OY.y0,px=S.X[0],pz=S.Z[0];
+function oyuncuCarp(c){if(!c.var||c.py-c.H>OY.y0+(OY.H||1.05)||c.py+c.H<OY.y0+.04)return;const fx=sin(OY.h),fz=cos(OY.h),R=c.L+c.W+4;if(abs(c.px-OY.x)>R||abs(c.pz-OY.z)>R)return;
+  for(let i=0;i<GV.length;i++){const s=GV[i][0],r=GV[i][1],x=OY.x+fx*s,z=OY.z+fz*s;if(!daireP(x,z,r,c))continue;let nx=S.nx,nz=S.nz,ny=0,d=S.d,py=clamp(i?.46:.3,c.py-c.H-OY.y0,c.py+c.H-OY.y0)+OY.y0,px=S.X[0],pz=S.Z[0];
     // alçak ve eğimli burun, hafif şeyleri yukarı savurur
     const hz=hypot(OY.vx,OY.vz),k=c.arac?(i<2?.1:.03)*min(1,hz/30):c.sekil==='kure'?.5:c.m<90?.34*min(1,hz/14):.12;if(k&&hz>4&&(OY.vx*nx+OY.vz*nz)<-2){ny=-k;const l=1/sqrt(1+k*k);nx*=l;nz*=l;ny*=l}
     const q=karar(OY,c,nx,ny,nz,px,py,pz,s);if(!q)return;const v=temas(OY,q===2?null:c,px,py,pz,nx,ny,nz,d,.32,c.arac?.12:min(.45,c.sek));if(v<-.8)haber(OY,c,-v,px,py,pz,nx,ny,nz)}}

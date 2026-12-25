@@ -8,6 +8,8 @@ if(YEREL&&!Q.has('resimsiz')&&!Q.has('giris'))await new Promise(r=>{const s=docu
 /* eğerek sürüşün izni şehir kurulmadan sorulur: izin verilince sayfa baştan yüklenir */
 const EG=await getir('./egim.js'),egHazir=EG.basla();
 if(!window.RESIM&&!Q.has('resimsiz'))window.RESIM=await(await getir('./aile.js')).giris();
+/* fotoğraf havuzu hemen açılır: şehir kurulurken aile fotoğrafları yükleme ekranına düşer */
+if(window.RESIM){const HV=await getir('./havuz.js');HV.havuzKur(window.RESIM);HV.yukFoto($('yuk'))}
 await egHazir;
 await Promise.race([new Promise(r=>setTimeout(r,6000)),Promise.resolve(window.yaziGel).then(()=>Promise.all(['800 84px "Barlow Condensed"','italic 800 84px "Barlow Condensed"','600 30px "Barlow Condensed"','400 74px Pacifico','700 66px Barlow'].map(f=>document.fonts?.load(f,'KİŞĞÖÜÇâ1').catch(()=>{}))))]);
 await ilerle(.1,'Işıklar ayarlanıyor');
@@ -18,7 +20,7 @@ const S=await getir('./sehir.js');await ilerle(.5,'Palmiyeler dikiliyor');
 const ara=()=>new Promise(r=>setTimeout(r,0));for(const m of['nesne','esya-sokak','esya-sahil']){await getir(`./${m}.js`);await ara()}// esya.js'in parçaları aynı sırayla ama tek tek kurulsun, ekran donmasın
 const E=await getir('./esya.js');await ara();await E.bitirEsya(ara);await ilerle(.62,'Yollar aydınlatılıyor');S.bitirSehir();const sehirN=K.sc.children.filter(o=>!ana0.has(o));await ilerle(.7,'Formula 1 aracı hazırlanıyor');
 const R=await getir('./surus.js'),I=await getir('./insan.js'),F=await getir('./efekt.js'),X=await getir('./ses.js'),Y=await getir('./arayuz.js');await ilerle(.8,'Şehir uyanıyor');
-const NS=await getir('./nesne.js'),FZ=await getir('./fizik.js'),G=await getir('./gorev.js'),Z=await getir('./yaris.js'),AR=await getir('./araba.js'),HS=await getir('./hasar.js'),OV=await getir('./ovgu.js'),DY=await getir('./dunya.js'),KU=await getir('./kupa.js'),GZ=await getir('./gezi.js');DY.sehirL.push(...sehirN);
+const NS=await getir('./nesne.js'),FZ=await getir('./fizik.js'),G=await getir('./gorev.js'),Z=await getir('./yaris.js'),AR=await getir('./araba.js'),HS=await getir('./hasar.js'),OV=await getir('./ovgu.js'),DY=await getir('./dunya.js'),KU=await getir('./kupa.js'),GZ=await getir('./gezi.js'),GR=await getir('./garaj.js');DY.sehirL.push(...sehirN);
 const {U,cam,ren,gun,gunAyar,kalite,boyut,ciz,golgeKur,T,PI,clamp,lerp}=K,{A,giris,ayar,kam}=R,{D}=G;
 await Y.resimHazir;G.ucanKur();G.kurtar.menu=()=>menuAc();
 R.arabaKur(['#c70d22','#ffb30f','#121319'],Y.paket.ad.toLocaleUpperCase('tr'),Y.paket.no);Z.adKoy(Y.paket.ad.toLocaleUpperCase('tr'));KU.renkUygula();R.izgaraKur();
@@ -27,9 +29,9 @@ R.trafikBaslat(52,100,[[-113,-60,13],[104,-144,15],[-180,90,22],[63,108,16],[144
 /* ---------- görüntü kalitesi: akıcı kalacak kadar ---------- */
 const KA=[{msaa:0,dpr:.8,yansima:0,prob:0,golge:1024,bulanik:0,seyrek:1},{msaa:2,dpr:1,yansima:.3,prob:1,golge:1024,bulanik:0,seyrek:1},{msaa:4,dpr:1.2,yansima:.4,prob:1,golge:2048,bulanik:1,seyrek:1},{msaa:4,dpr:1.5,yansima:.5,prob:1,golge:2048,bulanik:1,seyrek:0}];
 const ILK=Y.dokunmatik?2:3;let kd=Q.has('k')?+Q.get('k'):ILK,kel=-1,yarim=0;/* yarim: aynı kademede yalnızca çözünürlüğü biraz kısan ara adım */const kaliteKoy=(n,y)=>{kd=clamp(n,0,3);yarim=y===1&&kd>0?1:0;Object.assign(kalite,KA[kd],{ad:kd});if(yarim)kalite.dpr*=.87;boyut()};
-{const o=G.oku();Object.assign(ayar,{kolay:o.ayar?.kolay||0});for(const k of['muzik','ses','konus'])if(o.ayar&&k in o.ayar)X.sesA[k]=o.ayar[k];// kendiliğinden düşen kalite bir sonraki açılışta bir kademe yukarıdan yeniden denenir
+{const o=G.oku();Object.assign(ayar,{kolay:o.ayar?.kolay||0,arac:o.ayar?.arac||'f1',rk:o.ayar?.rk&&typeof o.ayar.rk==='object'?o.ayar.rk:{}});for(const k of['muzik','ses','konus'])if(o.ayar&&k in o.ayar)X.sesA[k]=o.ayar[k];// kendiliğinden düşen kalite bir sonraki açılışta bir kademe yukarıdan yeniden denenir
   if(!Q.has('k')&&o.ayar){kel=o.ayar.kel??-1;if(kel>=0)kd=kel;else if(o.ayar.kd!==undefined)kd=Math.min(ILK,o.ayar.kd+1)}}
-const ayarYaz=()=>G.kaydet({kolay:ayar.kolay,egim:EG.egim.kip,...X.sesA,kd,kel});kaliteKoy(kd);if(!Q.has('k')&&kel<0)ayarYaz();Y.ayarlar(ayarYaz);
+const ayarYaz=()=>G.kaydet({kolay:ayar.kolay,arac:ayar.arac,rk:ayar.rk,egim:EG.egim.kip,...X.sesA,kd,kel});kaliteKoy(kd);if(!Q.has('k')&&kel<0)ayarYaz();Y.ayarlar(ayarYaz);GR.garajKur(ayarYaz,()=>D.f1||Z.yarisD.acik||S.DN.y,()=>G.koleksiyon().L);
 {const S2=[[-1,'otomatik'],[3,'en iyi'],[2,'yüksek'],[1,'orta'],[0,'hızlı']],yaz=()=>{for(const b of L)b.textContent='Görüntü: '+S2.find(s=>s[0]===kel)[1]},L=[...document.querySelectorAll('[data-ayar]')].map(d=>{const b=document.createElement('button');b.onclick=()=>{kel=S2[(S2.findIndex(s=>s[0]===kel)+1)%S2.length][0];kaliteKoy(kel<0?ILK:kel);ayarYaz();yaz();X.cal('tus')};d.append(b);return b});yaz()}
 
 /* ---------- olaylar: ses ve titreşim ---------- */
@@ -40,19 +42,20 @@ F.patladi(q=>{const d=Math.hypot(q.x-cam.position.x,q.y-cam.position.y,q.z-cam.p
 
 /* ---------- menü ---------- */
 let durdu=0,menu=1,menuT=0;const goster=(e,v)=>$(e).classList.toggle('yok',!v);
-function menuAc(){menu=1;R.toparla();menuT=performance.now();durdu=0;G.dur();goster('dur',0);document.body.classList.remove('mola');D.mod='menu';Y.hudAc(0);const o=D.gorev>0&&!D.bitti;$('mBas').textContent=o?'Hikâyeye devam et':D.bitti?'Hikâyeyi yeniden oyna':'Hikâyeye başla';KU.menuYaz();goster('menu',1);R.koy(-192.6,-72,.93);A.kilit=1;G.saat(D.gorev>6?3:2.2);U.uWet.value=D.islak=.7;X.muzik('gece');R.koy(-192.6,-72,.2);A.kilit=1;// alacakaranlıkta neonlu sahil sırası, yağmur sonrası ıslak taş
-  kam.sinema={fn:(t,p,h)=>{const a=performance.now()*.00006,g=clamp(1.5/cam.aspect,.94,1.5),q=-.43+Math.sin(a*3)*.13,r=(6.9+Math.sin(a*2)*.5)*g;p.set(A.x+Math.sin(q)*r,.82+.16*Math.sin(a*2.6)+(g-1)*.8,A.z+Math.cos(q)*r);/* kamerayla arabanın arasına giren yaya menü resmini kapatmasın */for(const y of I.yayalar)if(!y.gizli&&Math.abs((y.X??y.x)-A.x)<5.5&&(y.Z??y.z)>A.z-3.2&&(y.Z??y.z)<A.z+10){y.gizli=1;saklanan.add(y)}h.set(A.x+1.9,1.72,A.z-8)},duz:1,sure:1e9,f0:49,t:0}}
+function menuAc(){menu=1;R.toparla();menuT=performance.now();durdu=0;G.dur();goster('dur',0);document.body.classList.remove('mola');D.mod='menu';Y.hudAc(0);const o=D.gorev>0&&!D.bitti;$('mBas').textContent=o?'Hikâyeye devam et':D.bitti?'Hikâyeyi yeniden oyna':'Hikâyeye başla';KU.menuYaz();{const k=G.koleksiyon();$('mAlb').innerHTML=k.L.length?`Albüm <small>${k.L.length} / ${k.top}</small>`:'Albüm'}goster('menu',1);R.koy(-192.6,-72,.93);A.kilit=1;G.saat(D.gorev>6?3:2.2);U.uWet.value=D.islak=.7;X.muzik('gece');R.koy(-192.6,-72,.2);A.kilit=1;// alacakaranlıkta neonlu sahil sırası, yağmur sonrası ıslak taş
+  kam.sinema={fn:(t,p,h)=>{const a=performance.now()*.00006,g=clamp(1.5/cam.aspect,.94,1.5),q=-.43+Math.sin(a*3)*.13,o=A.OL,r=(6.9+Math.sin(a*2)*.5+(o?(o.zf-o.zr-4.2)*.75+Math.max(0,(o.kam||o.A[2])-1.4)*1.2:0))*g;p.set(A.x+Math.sin(q)*r,.82+.16*Math.sin(a*2.6)+(g-1)*.8,A.z+Math.cos(q)*r);/* kamerayla arabanın arasına giren yaya menü resmini kapatmasın */for(const y of I.yayalar)if(!y.gizli&&Math.abs((y.X??y.x)-A.x)<5.5&&(y.Z??y.z)>A.z-3.2&&(y.Z??y.z)<A.z+10){y.gizli=1;saklanan.add(y)}h.set(A.x+1.9,1.72,A.z-8)},duz:1,sure:1e9,f0:49,t:0};G.hazirla();G.birFoto().then(Y.menuFoto)}
 /* eğerek sürüş için cihaz izin soruyorsa oyun cevaptan sonra başlar; soru görünmediyse ikinci dokunuş bekletmez */
 const saklanan=new Set;let izinde=0;const oyna=f=>{X.sesBaslat();X.cal('tus');const git=()=>{izinde=0;goster('menu',0);menu=0;A.kilit=0;for(const y of saklanan)y.gizli=0;saklanan.clear();if(gun.v<3)gunAyar(gun.hedef=.95,1);U.uWet.value=D.islak=D.gorev>6?.8:0;f()},p=izinde?null:EG.izin();if(p){izinde=1;p.then(()=>izinde&&git())}else git()};
 /* menü açılır açılmaz gelen dokunuş önceki ekranın düğmesi içindir: çift dokunuş hikâyeyi değiştirmesin */
 const tik=(e,f)=>$(e).onclick=()=>{if(performance.now()-menuT>700)f()};
-tik('mBas',()=>oyna(()=>{if(D.bitti){D.gorev=0;D.bulunan=[];D.bitti=0;G.kaydet()}$('gaz').classList.toggle('ilk',!D.gorev&&!ayar.kolay);G.hikaye(D.gorev)}));/* ilk kez oynayan nereye basacağını görsün: gaz ilk basışa kadar parlar */
+tik('mBas',()=>oyna(()=>{if(D.bitti||!D.gorev&&!D.bulunan.length)G.yeniHikaye();$('gaz').classList.toggle('ilk',!D.gorev&&!ayar.kolay);G.hikaye(D.gorev)}));/* ilk kez oynayan nereye basacağını görsün: gaz ilk basışa kadar parlar */
 /* seçilen bölümden önceki anılar bulunmuş sayılır; hikâye bitmişse albüm dolu kalır */
-tik('mBol',()=>{X.sesBaslat();X.cal('tus');Y.bolumAc(G.BOLUM,D.bulunan,D.bitti?-1:D.gorev,i=>oyna(()=>{D.gorev=i;if(!D.bitti)D.bulunan=[...Array(i).keys()];G.kaydet();G.hikaye(i)}))});
-let sa=1;tik('mYar',()=>{X.sesBaslat();X.cal('tus');KU.kupaAc(oyna,menuAc)});KU.bagla(oyna,menuAc);tik('mGez',()=>GZ.geziAc());GZ.bagla(oyna,menuAc);tik('mSer',()=>oyna(()=>{G.saat([.4,1,3][sa=(sa+1)%3]);G.serbestBasla()}));tik('mAlb',()=>{X.sesBaslat();X.cal('tus');Y.albumAc(D.bulunan,D.ek)});
+tik('mBol',()=>{X.sesBaslat();X.cal('tus');Y.bolumAc(G.BOLUM,D.bulunan,D.bitti?-1:D.gorev,i=>oyna(()=>{if(!i)G.yeniHikaye();D.gorev=i;if(!D.bitti)D.bulunan=[...Array(i).keys()];G.kaydet();G.hikaye(i)}))});
+/* serbest sürüş her seferinde başka saatte başlar */
+let sa=-1;const saatSec=()=>{let k;do k=Math.random()*7|0;while(k===sa);sa=k;return[.15,.45,.8,1.05,1.4,2.1,3][k]};tik('mYar',()=>{X.sesBaslat();X.cal('tus');KU.kupaAc(oyna,menuAc)});KU.bagla(oyna,menuAc);tik('mGez',()=>GZ.geziAc());GZ.bagla(oyna,menuAc);tik('mSer',()=>oyna(()=>{G.saat(saatSec());G.serbestBasla()}));const albumMenu=()=>{X.sesBaslat();X.cal('tus');Y.albumAc(G.koleksiyon())};tik('mAlb',albumMenu);tik('mFot',albumMenu);
 const kurtar=()=>{K.son.ka.value=1;HS.f1Onar();skT=skN=0;if(Z.yarisD.acik){const p=Z.cizgi(Z.yarisD.s+2);R.koy(p.x,p.z,p.h)}else R.yolaKoy()};
 const duraklat=v=>{if(menu)return;durdu=v;goster('dur',v);document.body.classList.toggle('mola',!!v);X.cal(v?'geri':'tus');if(v)X.konusSus();else X.sesBaslat()};
-$('bDur').onclick=()=>duraklat(1);$('dDev').onclick=()=>duraklat(0);$('dYol').onclick=()=>{duraklat(0);if(!A.kilit)kurtar()};/* film, kart ve ızgarada araba yerinde kalır */$('dAlb').onclick=()=>Y.albumAc(D.bulunan,D.ek);$('dMen').onclick=()=>{duraklat(0);menuAc()};$('dYen').onclick=()=>{duraklat(0);KU.yeniden()};$('dLis').onclick=()=>{duraklat(0);KU.listeye()};$('dHar').onclick=()=>GZ.yerDegis(()=>duraklat(0));/* yarış bölümünde mola ekranı bu ikisini gösterir */
+$('bDur').onclick=()=>duraklat(1);$('dDev').onclick=()=>duraklat(0);$('dYol').onclick=()=>{duraklat(0);if(!A.kilit)kurtar()};/* film, kart ve ızgarada araba yerinde kalır */$('dAlb').onclick=()=>Y.albumAc(G.koleksiyon());$('dMen').onclick=()=>{duraklat(0);menuAc()};$('dYen').onclick=()=>{duraklat(0);KU.yeniden()};$('dLis').onclick=()=>{duraklat(0);KU.listeye()};$('dHar').onclick=()=>GZ.yerDegis(()=>duraklat(0));/* yarış bölümünde mola ekranı bu ikisini gösterir */
 const kornaC=()=>{X.cal('kornam');for(const p of I.yayalar)if(!p.gizli&&Math.random()<.5)p.sev=Math.random()*1.4};$('bKor').onclick=kornaC;const kamD=()=>{if(kam.sinema)return;kam.mod=(kam.mod+1)%3;X.cal('tus')};$('bKam').onclick=kamD;Object.assign(Y.komut,{kamera:kamD,korna:kornaC,dur:()=>duraklat(durdu?0:1)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){X.sesSus(1);if(!menu&&!D.oto)duraklat(1)}else X.sesSus(0)});
 /* ekran kartı görüntüyü bırakırsa araba kör sürülmesin */
@@ -77,7 +80,7 @@ const agir=ham=>{agB-=ham;if(agT<=0)return 1;agT-=ham;return agT>.24?.3:lerp(1,.
 /* ---------- ana döngü ---------- */
 const yon=new T.Vector3;let son=0,kt=0,kn=0,sinir=.0225,ilkK=-1,ilkO=0,rahat=0,geriY=0,yok=0,yokT=-1e9;const kL=[],yL=[];
 export function kare(t,elle){let ham=clamp((t-son)/1000||.016,.001,.1);son=t;if(elle)ham=elle;const dt=durdu?0:ham*D.hizlan*agir(ham);Y.kolTik();Y.egimTik(ham);
-  const uzak=!!S.DN.y;/* yarış dünyasındayken şehrin hayatı durur */
+  GR.aracDurum(menu);const uzak=!!S.DN.y;/* yarış dünyasındayken şehrin hayatı durur */
   if(!durdu){const n=Math.max(1,Math.ceil(dt/.0168));for(let i=0;i<n;i++){R.surusTik(dt/n);R.trafikCarp(dt/n);Z.yarisTik(dt/n)}R.trafikTik(dt);NS.nesneTik(dt,A);HS.hasarTik(dt);U.uT.value+=dt;G.gorevTik(dt,ham);Y.telsizTik(ham);sikisti(ham);bosDur(ham);OV.ovguTik(ham,D.mod==='serbest'&&!menu&&!Z.yarisD.acik&&!kam.sinema&&!A.kilit?1:0);
     if(Math.abs(gun.hedef-gun.v)>.003&&D.mod!=='menu')gunAyar(gun.v+clamp(gun.hedef-gun.v,-1,1)*Math.min(1,ham*.22)+Math.sign(gun.hedef-gun.v)*ham*.004);U.uWet.value=lerp(U.uWet.value,D.islak,Math.min(1,ham*.12));
     if(uzak)DY.dunyaTik(dt,cam,yon);else{E.dolap.rotation.x-=dt*.06;E.dolap.kabin(-E.dolap.rotation.x);E.panoTik(dt)}}

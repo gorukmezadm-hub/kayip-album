@@ -131,7 +131,10 @@ export async function nesneKur(ara){await topluKur(ara);await ara?.();for(const 
     for(const k in K){const L=K[k];for(const p of E){const g=new T.InstancedMesh(p.geo,p.mat,L.length);L.forEach((n,i)=>{o3.position.set(n.x,n.y,n.z);o3.rotation.set(0,n.h,0);o3.scale.setScalar(n.s);o3.updateMatrix();g.setMatrixAt(i,o3.matrix);if(p.renkli!==0&&n.renk)g.setColorAt(i,rc.set(n.renk));n.yer.push([g,i])});g.castShadow=p.golge!==0;g.receiveShadow=p.al!==0;g.layers.set(p.kat??3);g.computeBoundingSphere();sc.add(g);p.kur?.(g,L)}}
     if(!t.m||t.havuz)continue;for(const n of t.L)n.c=ekle(govde(n))}}
 /* ilk yerine koy */
-export function nesneGeri(n){const t=n.tur;OYN.delete(n);n.oyn=0;n.uz=0;if(t.havuz){if(n.c?.var)cikar(n.c);n.sak=1;oKirli=1;return}
+/* örneği çizimden kaldır (kendi malzemesiyle çizilen tür): sıfır ölçekli matris; sınır küresine dokunmaz */
+const M0=new T.Matrix4().makeScale(0,0,0);
+export const gizle=n=>{for(const [g,i] of n.yer){g.setMatrixAt(i,M0);g.instanceMatrix.needsUpdate=true}};
+export function nesneGeri(n){const t=n.tur;OYN.delete(n);n.oyn=0;n.uz=0;if(t.havuz){if(n.c?.var)cikar(n.c);n.sak=1;oKirli=1;if(n.yer.length)gizle(n);return}
   n.bu=n.sal=null;n.bur=0;n.isik=1;n.maske=n.maske0;n.sak=0;n.dr=n.km=null;n.t=n.gecT=0;if(n.c){const c=n.c;Object.assign(c,n.ol);c.bag=n.bag;c.yok=0;c.vt=0;tasi(c,n.x,n.y+t.agir*n.s,n.z,n.h);c.deg=0}
   n.gx=n.x;n.gy=n.y;n.gz=n.z;n.q=[0,sin(n.h/2),0,cos(n.h/2)];if(n.yer.length){o3.position.set(n.x,n.y,n.z);o3.rotation.set(0,n.h,0);o3.scale.setScalar(n.s);o3.updateMatrix();matris(n,o3.matrix)}if(t.L3)guncel(n);t.geri?.(n)}
 /* yerine konan eşya, üstünde duranı uyandırabilir: uyanık kalan olmayana dek yinele */

@@ -8,7 +8,7 @@
 import {T,clamp,sc,cam} from './cekirdek.js';
 import {zeminY} from './sehir.js';
 import {Cisim,ekle,cikar,dinle,OY,aktif} from './fizik.js';
-import {A,olaylar,onarDinle,bosMu,zemin} from './surus.js';
+import {A,OYN,aracDinle,olaylar,onarDinle,bosMu,zemin} from './surus.js';
 import * as AR from './araba.js';
 import * as EF from './efekt.js';
 import * as IN from './insan.js';
@@ -60,7 +60,7 @@ function darbeAl(c,px,py,pz,nx,ny,nz,dv,g){const o=c.o,R=c.R,a=AR.ARAC[o.tip];if
   // kopan parçalar
   const s=random();if(on>.3){if(H[0]>.34&&s<.75)kopar(o,1,g);if(H[0]>.62&&s<.5)kopar(o,4,g)}if(ark>.3){if(H[1]>.34&&s<.75)kopar(o,2,g);if(H[1]>.66&&s<.45)kopar(o,8,g)}
   if(sl>.3){if(dv>2)kopar(o,64,g);if(H[2]>.62&&s<.5)kopar(o,16,g)}if(sg>.3){if(dv>2)kopar(o,128,g);if(H[3]>.62&&s<.5)kopar(o,32,g)}
-  if(dv>12&&abs(ly)<a.cy)for(const [b,x,z] of[[256,1,a.w[0]],[512,-1,a.w[0]],[1024,1,a.w[1]],[2048,-1,a.w[1]]])if(abs(lz-z)<.7&&lx*x>0&&random()<.6){kopar(o,b,g);break}
+  if(dv>12&&!o.oyn&&abs(ly)<a.cy)for(const [b,x,z] of[[256,1,a.w[0]],[512,-1,a.w[0]],[1024,1,a.w[1]],[2048,-1,a.w[1]]])if(abs(lz-z)<.7&&lx*x>0&&random()<.6){kopar(o,b,g);break}
   if(on>.3&&H[0]>.4)o.duman=max(o.duman||0,H[0]);
   if(o.park&&!o.alarm&&dv>2&&alarmda()<2){o.alarm=9;o.alT=0}}
 const alarmda=()=>{let n=0;for(const o of hasarli)if(o.alarm>0)n++;return n};
@@ -77,12 +77,16 @@ dinle.push((a,b,g,x,y,z,nx,ny,nz)=>{const ma=a.m,mb=b?b.m:1e9,ca=a.arac&&a.o,cb=
 
 /* ---------- oyuncunun arabası ---------- */
 const F1={on:0,arka:0,sol:0,sag:0,ciz:0,kop:0,t:0,deg:0};export const f1Hasar=F1;
-const f1Goster=()=>A.mesh?.hasar?.(F1.on,F1.arka,F1.sol,F1.sag,F1.ciz);
-export function f1Onar(){Object.assign(F1,{on:0,arka:0,sol:0,sag:0,ciz:0,kop:0,t:0,deg:0});for(const ad of['onkanat','arkakanat','aynaL','aynaR'])A.mesh?.parca?.(ad,1);f1Goster()}
+const f1Goster=()=>A.f1?.hasar?.(F1.on,F1.arka,F1.sol,F1.sag,F1.ciz);
+export function f1Onar(){Object.assign(F1,{on:0,arka:0,sol:0,sag:0,ciz:0,kop:0,t:0,deg:0});for(const ad of['onkanat','arkakanat','aynaL','aynaR'])A.f1?.parca?.(ad,1);f1Goster();oynOnar()}
+/* oyuncunun öteki araçları trafikteki arabalar gibi ezilir; tekeri kopmaz, bir süre sonra toparlanır */
+function oynOnar(){OYN.has?.fill(0);OYN.kop=OYN.camk=OYN.lam=OYN.duman=0;OYN.c.arac.kopuk=0;hasarli.delete(OYN)}
+aracDinle.push(oynOnar);
+function oynTik(dt){const H=OYN.has;if(A.ad==='f1'||!H||!hasarli.has(OYN))return;F1.t+=dt;if(F1.t<13)return;if(OYN.kop||OYN.camk||OYN.lam){OYN.kop=OYN.camk=OYN.lam=OYN.duman=0;EF.kivilcim(A.x,A.y+.8,A.z,14,.5)}let s=0;for(let i=0;i<6;i++){H[i]=max(0,H[i]-dt*.12);s+=H[i]}if(!s)oynOnar()}
 function f1Kopar(ad,bit,dx,dy,dz,g){if(F1.kop&bit||!A.mesh?.parca)return;F1.kop|=bit;A.mesh.parca(ad,0);let p=null;try{p=AR.f1Parca?.(ad)}catch(e){}if(!p)return;const m=A.mesh,q=m.quaternion,R=new T.Matrix4().makeRotationFromQuaternion(q).elements;
   firlat('f1'+ad,p,{R:[R[0],R[4],R[8],R[1],R[5],R[9],R[2],R[6],R[10]],cy:0,x:m.position.x,y:m.position.y,z:m.position.z,qx:q.x,qy:q.y,qz:q.z,qw:q.w,vx:A.vx,vy:0,vz:A.vz,kim:OY},null,dx,dy,dz,g);
   EF.kiymik?.(m.position.x+Math.sin(A.h)*2.4*sign(dz||1),A.y+.35,m.position.z+Math.cos(A.h)*2.4*sign(dz||1),A.vx*.7,2,A.vz*.7,16,'#17181c','plastik');ses('plastik',.9,A.x,A.z)}
-olaylar.push((ad,o)=>{if(ad==='carp'){const b=o.c,f=o.ad==='araba'?b?b.m/(b.m+OY.m):.45:b?b.m/(b.m+OY.m):1,dv=o.g*f;if(dv<.8)return;const s=Math.sin(A.h),c=Math.cos(A.h),mx=(o.nx||0)*c-(o.nz||0)*s,mz=(o.nx||0)*s+(o.nz||0)*c,dx=o.x-A.x,dz=o.z-A.z,lz=dx*s+dz*c,e=clamp((dv-1)/20,0,1);
+olaylar.push((ad,o)=>{if(ad==='carp'){const b=o.c,f=o.ad==='araba'?b?b.m/(b.m+OY.m):.45:b?b.m/(b.m+OY.m):1,dv=o.g*f;if(dv<.8)return;if(A.ad!=='f1'){const q=OYN.c,y=o.y??A.y+.6;darbeAl(q,o.x,y,o.z,o.nx||0,0,o.nz||0,dv*(A.P.m>5000?.5:.7),o.g);F1.t=0;if(o.g>9&&!b)IN.kacir?.(o.x,o.z,10);return}const s=Math.sin(A.h),c=Math.cos(A.h),mx=(o.nx||0)*c-(o.nz||0)*s,mz=(o.nx||0)*s+(o.nz||0)*c,dx=o.x-A.x,dz=o.z-A.z,lz=dx*s+dz*c,e=clamp((dv-1)/20,0,1);
     F1.ciz=min(1,F1.ciz+dv*.02);const art=(k,v)=>{F1[k]=min(1,max(F1[k],v)+min(F1[k],v)*.4)};if(mz<-.35||lz>1.9&&mz<-.05)art('on',e*max(.5,-mz));if(mz>.35)art('arka',e*mz);if(mx<-.35)art('sol',e*-mx);if(mx>.35)art('sag',e*mx);
     if((mz<-.45||lz>1.9&&mz<-.12)&&dv>7.5)f1Kopar('onkanat',1,mx*.6,.55,-.35,o.g);if(mz>.5&&dv>9)f1Kopar('arkakanat',2,0,.6,-.6,o.g);if(mx<-.5&&dv>3)f1Kopar('aynaL',4,.8,.5,0,o.g);if(mx>.5&&dv>3)f1Kopar('aynaR',8,-.8,.5,0,o.g);F1.t=0;F1.deg=1;if(o.g>9&&!b)IN.kacir?.(o.x,o.z,10)}
   else if(ad==='enkaz')enkaz(o.o);else if(ad==='in'&&o.g>7){F1.ciz=min(1,F1.ciz+.06);F1.deg=1}});
@@ -117,8 +121,8 @@ export function hasarTik(dt){zaman+=dt;st+=dt;let sur=0;
     if(R[4]<.55&&v>2&&c.y-zeminY(c.x,c.z)<1.35){sur=max(sur,min(1,v/16)/(1+(d/18)**2));if(random()<dt*34){const p=dun(c,rr(-.7,.7),AR.ARAC[o.tip].cy*(R[4]<-.3?1.9:1),rr(-1.6,1.6));EF.kivilcim(p.x,zeminY(p.x,p.z)+.06,p.z,4,min(1,v/18))}
       const a=AR.ARAC[o.tip],K=c.kazL??=[{},{}],ta=R[4]<-.3;for(let i=0;i<2;i++){const p=dun(c,ta?(i?-.5:.5)*a.hx:(R[3]>0?-1:1)*a.hx,ta?a.cy*1.9:a.cy*(i?.7:1.3),(i?-.4:.35)*a.hz);kazi(K[i],p.x,zeminY(p.x,p.z),p.z,c,v,.16)}}else if(c.kazL)c.kazL[0].v=c.kazL[1].v=0}
   SES.surtme?.(sur);
-  if(F1.deg){F1.deg=0;f1Goster()}F1.t+=dt;// kanat bir süre sonra yenilenir, çizikler yavaş yavaş silinir
-  if(F1.kop&&F1.t>16){F1.kop=0;for(const ad of['onkanat','arkakanat','aynaL','aynaR'])A.mesh?.parca?.(ad,1);for(const k of['on','arka','sol','sag'])F1[k]*=.3;f1Goster();EF.kivilcim(A.x+Math.sin(A.h)*2.3,A.y+.4,A.z+Math.cos(A.h)*2.3,10,.4)}else if(F1.t>24&&F1.on+F1.arka+F1.sol+F1.sag>.02&&st>1){for(const k of['on','arka','sol','sag'])F1[k]=max(0,F1[k]-.05);f1Goster()}
+  oynTik(dt);if(F1.deg){F1.deg=0;f1Goster()}F1.t+=dt;// kanat bir süre sonra yenilenir, çizikler yavaş yavaş silinir
+  if(F1.kop&&F1.t>16){F1.kop=0;for(const ad of['onkanat','arkakanat','aynaL','aynaR'])A.f1?.parca?.(ad,1);for(const k of['on','arka','sol','sag'])F1[k]*=.3;f1Goster();EF.kivilcim(A.x+Math.sin(A.h)*2.3,A.y+.4,A.z+Math.cos(A.h)*2.3,10,.4)}else if(F1.t>24&&F1.on+F1.arka+F1.sol+F1.sag>.02&&st>1){for(const k of['on','arka','sol','sag'])F1[k]=max(0,F1[k]-.05);f1Goster()}
   if(st>1){st=0;for(let i=UC.length-1;i>=0;i--){const c=UC[i],d=uzak(c.x,c.z),ar=(c.x-cam.position.x)*Math.sin(A.h)+(c.z-cam.position.z)*Math.cos(A.h)<-2;if(zaman-c.dog>70||d>110||zaman-c.dog>25&&(ar&&d>14||d>60))parcaSil(c)}for(let i=INEN.length-1;i>=0;i--){const k=INEN[i];if(uzak(k.o.x,k.o.z)>100||k.o.durum!==2)surucuGit(k)}for(const o of izL.keys())if(!hasarli.has(o))izL.delete(o)}}
 const yedekD=(x,y,z)=>{if(random()<.25)EF.duman(x,y,z,0,0,'#2e2b2a',.7,.4,1.6)},yedekL=(x,y,z,vx,vz,a)=>EF.duman(x,y+.15,z,vx,vz,'#e6e2de',.7,a*.6);
 export function hasarToparla(){while(UC.length)parcaSil(UC[0]);for(const k of[...INEN])surucuGit(k);hasarli.clear();izL.clear();f1Onar()}

@@ -1,31 +1,46 @@
 /* Kayıp Albüm – hikâye: hedefler, sürüş okları, dokuz anı, final ve serbest sürüş */
 import {T,PI,$,clamp,lerp,sst,cvs,tex,U,mal,isik,sc,cam,gun,gunAyar,son} from './cekirdek.js';
-import {RD,ISKELE,zeminY,DN,KY,damEsya} from './sehir.js';
+import {RD,BC,ISKELE,zeminY,DN,KY,damEsya} from './sehir.js';
 import {agacIsik,panolar,panoKoy,panoSil,KAFE,EV} from './esya.js';
 import {A,giris,kam,koy,kamKaris,yolaKoy,trafikAc,yolAc,tazele,rampaYolu,aci,VT,bosMu,icinde,olaylar,KMH} from './surus.js';
 import {marti,grup,kisiKoy,yayalar} from './insan.js';
 import {konfeti,fisek,kar,kivilcim,patladi} from './efekt.js';
 import {cal,muzik,konusSus} from './ses.js';
-import {paket,resimler,gorevYaz,metinYaz,telsiz,telsizSil,altyazi,film,buyuk,cubuk,sureYaz,kart,hudAc,albumAc,harita,isaret} from './arayuz.js';
+import {H,havuzKur,hikayeSec,rastgeleSec,kolYaz,kolOku,yasSoz} from './havuz.js';
+import {paket,resimler,dokuAl,dokuBirak,gorevYaz,metinYaz,telsiz,telsizSil,altyazi,film,buyuk,cubuk,sureYaz,kart,hudAc,albumAc,harita,isaret} from './arayuz.js';
 import {kayitYaz,kayitAl} from './kayit.js';
 import {egim,olcuVar} from './egim.js';
 import {hedefYazi,ilerle,enIyiYaris} from './ovgu.js';
 import {yarisKur,yarisKapat,yarisBaslat,yarisD,rakipler,cizgi,zorluk,P as pist} from './yaris.js';
 
 /* ---------- bekleme düzeni: her görev sırayla akan bir öyküdür ---------- */
-export const D={mod:'menu',gorev:0,bulunan:[],ek:[],bitti:0,hizlan:1,islak:0,oto:0};
+/* sec: hikâyenin dokuz fotoğrafı (havuz numarası); bulunan: bunlardan bulunanların sırası; gsec, ek, yer: serbest sürüşün gizli fotoğrafları, bulunanları ve yerleri; kol: bulunmuş bütün fotoğraflar */
+export const D={mod:'menu',gorev:0,bulunan:[],sec:null,ek:[],gsec:[],yer:[],kol:new Set,bitti:0,hizlan:1,islak:0,oto:0};
 let nesil=0,bk=[];const IPTAL='iptal';
 export const bekle=f=>{const n=nesil;return new Promise((r,x)=>bk.push({f,r,x,n}))};
 export const sn=s=>{let t=0;return bekle((d,h)=>(t+=h)>=s)};
 /* kosan: süren öykünün numarası; durunca: öykü kesilince çalışacak temizlikler (yarış bölümü) */
 export const kosan=()=>nesil,durunca=[];
-export const dur=()=>{nesil++;for(const f of durunca)f();telsizSil();hedef=null;isaret(null);cubuk(null);sureYaz(null);film(0);kam.sinema=null;A.kilit=0;toplar.length=0;martiG=0;marti.s=0;if(yarisD.acik)yarisKapat();fise=0;onuAc(0);D.hizlan=1;D.okYok=0;rampaYolu(0);A.yarisYon=null;A.hizala=0;foto.tasi=0;foto.visible=huz.visible=false;foto.scale.setScalar(1.12);ucT=-1;$('kart').classList.remove('ac');$('album').classList.remove('ac');$('bolum').classList.remove('ac');$('isik').classList.add('yok');$('film').classList.remove('gecer')};
+export const dur=()=>{nesil++;D.f1=0;for(const f of durunca)f();elde=-1;telsizSil();hedef=null;isaret(null);cubuk(null);sureYaz(null);film(0);kam.sinema=null;A.kilit=0;toplar.length=0;martiG=0;marti.s=0;if(yarisD.acik)yarisKapat();fise=0;onuAc(0);D.hizlan=1;D.okYok=0;rampaYolu(0);A.yarisYon=null;A.hizala=0;foto.tasi=0;foto.visible=huz.visible=false;foto.scale.setScalar(1.12);ucT=-1;$('kart').classList.remove('ac');$('album').classList.remove('ac');$('bolum').classList.remove('ac');$('isik').classList.add('yok');$('film').classList.remove('gecer')};
 const kosul=(dt,ham)=>{const L=bk;bk=[];for(const b of L){if(b.n!==nesil){b.x(IPTAL);continue}let o=0;try{o=b.f(dt,ham);b.h=0}catch(e){/* tek karelik hata görevi bozmaz; yarım saniye sürerse betik hatası sayılır */b.h=(b.h||0)+1;if(b.h===1)console.error(e);if(b.h>30){b.x(e);continue}}if(o)b.r(o);else bk.push(b)}};
 /* öykü betiği bir hatada durursa çocuk hedefsiz kalmaz: kaldığı görev baştan kurulur; aynı görev üçüncü kez bozulursa ilerleme saklanıp menüye dönülür (menu: oyun.js verir) */
 export const kurtar={menu:null,say:0,yer:-1};
 export const calis=f=>{let n=nesil;const s=(async()=>f())();n=nesil;return s.catch(e=>{if(e===IPTAL)return;console.error(e);if(n!==nesil)return;if(D.mod==='kupa'||D.mod==='gezi'){try{dur()}catch(x){}kurtar.menu?.();return}const g=D.mod==='serbest'||D.bitti&&D.gorev>8?9:Math.min(D.gorev,8);if(kurtar.yer!==g){kurtar.yer=g;kurtar.say=0}document.querySelector('body>#dur.yaris-sonu')?.remove();const son=++kurtar.say>2;kaydet();try{if(son){kurtar.say=0;dur();kurtar.menu?.();return}if(g===9)serbestBasla();else hikaye(g,0);buyuk('Baştan!',g===9?'Serbest sürüş yeniden başladı':'Bu görev yeniden başladı')}catch(x){console.error(x);kurtar.menu?.()}})};
-export function kaydet(ayar){const o=kayitAl();if(ayar)o.ayar=ayar;else Object.assign(o,{gorev:D.gorev,bulunan:D.bulunan,ek:D.ek,bitti:D.bitti,yav:+yarisD.yav.toFixed(3)});kayitYaz(o)}
-export function oku(){const o=kayitAl();D.gorev=o.gorev||0;D.bulunan=o.bulunan||[];D.ek=o.ek||[];D.bitti=o.bitti||0;yarisD.yav=clamp(o.yav??.2,0,.62);return o}
+export function kaydet(ayar){const o=kayitAl();if(ayar)o.ayar=ayar;else Object.assign(o,{gorev:D.gorev,bulunan:D.bulunan,bitti:D.bitti,yav:+yarisD.yav.toFixed(3),kol:kolYaz(D.kol)},D.sec&&{sec:D.sec});kayitYaz(o)}
+export function oku(){const o=kayitAl();D.gorev=o.gorev||0;D.bulunan=o.bulunan||[];D.sec=o.sec||null;D.bitti=o.bitti||0;D.kol=o.kol!==undefined?kolOku(o.kol):new Set([...D.bulunan,...(o.ek||[]).map(i=>9+i)]);/* eski kayıtta yalnız ana paketin sıraları vardı */if(D.sec)havuzKur(paket).then(()=>yuva('ani',D.sec));yarisD.yav=clamp(o.yav??.2,0,.62);return o}
+
+/* ---------- fotoğraf seçimi: her hikâye ve her serbest sürüş havuzdan başka fotoğraflarla başlar ---------- */
+const hz={hik:null,giz:null};let elde=-1,ucEski=0;// menüde önceden seçilip indirilenler; kartı açık olan yuva
+/* yuvaya fotoğraf koy: doku hazırsa hemen, değilse inince. Bu arada yerindeki bulunduysa o kalır */
+function yuva(yer,L){const a=yer==='ani',al=(o,i,t)=>{if(!t||L!==(a?D.sec:D.gsec)||L[i]!==o.i||(a?elde===i:D.ek.includes(i)))return;paket[yer][i]=o;resimler[yer][i]=t;if(a)ucEski=1;if(hedef&&hedef.foto===i&&!hedef.ek===a)foto.on.material.map=t};L.forEach((n,i)=>{const o=H[n];if(!o)return;if(o.t)al(o,i,o.t);else dokuAl(o).then(t=>al(o,i,t))})}
+export function yeniHikaye(){D.sec=hz.hik||hikayeSec(D.kol,D.sec||[]);hz.hik=null;D.gorev=0;D.bulunan=[];D.bitti=0;yuva('ani',D.sec);kaydet()}
+/* menü açıkken bir sonraki başlangıcın fotoğrafları iner: düğmeye basınca beklenmez */
+export async function hazirla(){const n=nesil;await havuzKur(paket);if(D.bitti||!D.gorev&&!D.bulunan.length)hz.hik??=hikayeSec(D.kol,D.sec||[]);hz.giz??=rastgeleSec(8,[...(D.sec||[]),...(hz.hik||[])],D.kol);for(const i of[...(hz.hik||[]),...hz.giz]){if(n!==nesil)return;await dokuAl(H[i])}birak()}
+const birak=()=>dokuBirak(new Set([...paket.ani,...paket.album||[]].map(o=>o.i).concat(D.sec||[],D.gsec,hz.hik||[],hz.giz||[],panolar.map(p=>p.f))));
+/* menüdeki fotoğraf: havuzdan rastgele biri */
+export const birFoto=()=>havuzKur(paket).then(()=>H[rastgeleSec(1)[0]]);
+/* albüm: bulunmuş bütün fotoğraflar, eskiden yeniye */
+export const koleksiyon=()=>({L:[...D.kol].map(i=>H[i]).filter(Boolean).sort((a,b)=>a.sira-b.sira),top:H.length});
 
 /* ---------- hedef: ışık huzmesi ve havada dönen fotoğraf ---------- */
 export let hedef=null;
@@ -74,12 +89,13 @@ let yolS=null;export const yolAl=()=>yarisD.acik?null:yolC&&yolS;
 
 /* ---------- uçuşan fotoğraflar ---------- */
 let ucM=null,ucT=-1,ucL=[];
-export function ucanKur(){const at=tex(cvs(1024,768,x=>{x.fillStyle='#fbf7ee';x.fillRect(0,0,1024,768);resimler.ani.forEach((t,i)=>{const a=i%4,b=i/4|0,W=t.image.width,H=t.image.height;x.drawImage(t.image,t.offset.x*W,(1-t.offset.y-t.repeat.y)*H,t.repeat.x*W,t.repeat.y*H,a*256+14,b*256+14,228,171)})}));const g=new T.PlaneGeometry(1.5,1.5),nn=54,q=new Float32Array(nn);for(let i=0;i<nn;i++)q[i]=i%9;g.setAttribute('aI',new T.InstancedBufferAttribute(q,1));ucM=new T.InstancedMesh(g,mal({map:at,side:T.DoubleSide,roughness:.7,emissiveMap:at,emissive:'#fff',emissiveIntensity:.22},{vh:'attribute float aI;',v:'vMapUv=vec2((uv.x+mod(aI,4.))/4.,1.-(1.-uv.y+floor(aI/4.))/3.);vEmissiveMapUv=vMapUv;'}),nn);ucM.count=0;ucM.frustumCulled=false;ucM.castShadow=true;ucM.layers.set(3);sc.add(ucM);for(let i=0;i<nn;i++)ucL.push([Math.random(),Math.random(),Math.random(),Math.random()])}
+const ucDoku=tex(cvs(1024,768,()=>{})),ucanCiz=()=>{ucEski=0;const x=ucDoku.image.getContext('2d');x.fillStyle='#fbf7ee';x.fillRect(0,0,1024,768);resimler.ani.forEach((t,i)=>{const a=i%4,b=i/4|0,W=t.image.width,Y=t.image.height;x.drawImage(t.image,t.offset.x*W,(1-t.offset.y-t.repeat.y)*Y,t.repeat.x*W,t.repeat.y*Y,a*256+14,b*256+14,228,171)});ucDoku.needsUpdate=true};
+export function ucanKur(){ucanCiz();const at=ucDoku;const g=new T.PlaneGeometry(1.5,1.5),nn=54,q=new Float32Array(nn);for(let i=0;i<nn;i++)q[i]=i%9;g.setAttribute('aI',new T.InstancedBufferAttribute(q,1));ucM=new T.InstancedMesh(g,mal({map:at,side:T.DoubleSide,roughness:.7,emissiveMap:at,emissive:'#fff',emissiveIntensity:.22},{vh:'attribute float aI;',v:'vMapUv=vec2((uv.x+mod(aI,4.))/4.,1.-(1.-uv.y+floor(aI/4.))/3.);vEmissiveMapUv=vMapUv;'}),nn);ucM.count=0;ucM.frustumCulled=false;ucM.castShadow=true;ucM.layers.set(3);sc.add(ucM);for(let i=0;i<nn;i++)ucL.push([Math.random(),Math.random(),Math.random(),Math.random()])}
 const ucur=v=>{ucT=v};
-function ucanTik(dt){if(ucT<0){if(ucM)ucM.count=0;return}ucT+=dt;ucM.count=ucL.length;ucL.forEach(([a,b,c,d],i)=>{const t=Math.max(0,ucT-i*.05),y=Math.min(t,3.4),k=Math.max(0,t-2.2),r=.6+y*1.7*(.5+a),w=a*7+t*(2.1+b);o3.position.set(68+(b-.5)*3+Math.cos(w)*r-k*(9+7*c),1.2+y*y*1.15+k*(2.6+2*d)+Math.sin(t*2+i)*.5,131+(c-.5)*3+Math.sin(w)*r-k*(8+5*a));o3.rotation.set(t*1.7+a*6,t*2.3+b*6,Math.sin(t*2+c*6)*.7);o3.scale.setScalar(t>0?.75:.001);o3.updateMatrix();ucM.setMatrixAt(i,o3.matrix)});ucM.instanceMatrix.needsUpdate=true}
+function ucanTik(dt){if(ucEski)ucanCiz();if(ucT<0){if(ucM)ucM.count=0;return}ucT+=dt;ucM.count=ucL.length;ucL.forEach(([a,b,c,d],i)=>{const t=Math.max(0,ucT-i*.05),y=Math.min(t,3.4),k=Math.max(0,t-2.2),r=.6+y*1.7*(.5+a),w=a*7+t*(2.1+b);o3.position.set(68+(b-.5)*3+Math.cos(w)*r-k*(9+7*c),1.2+y*y*1.15+k*(2.6+2*d)+Math.sin(t*2+i)*.5,131+(c-.5)*3+Math.sin(w)*r-k*(8+5*a));o3.rotation.set(t*1.7+a*6,t*2.3+b*6,Math.sin(t*2+c*6)*.7);o3.scale.setScalar(t>0?.75:.001);o3.updateMatrix();ucM.setMatrixAt(i,o3.matrix)});ucM.instanceMatrix.needsUpdate=true}
 
 /* ---------- anı bulundu ---------- */
-const METIN=['Rüzgâr onu kumsala kadar taşımış. Albümün ilk sayfası yerine döndü.','Kafenin tam önüne düşmüş. Tatlı bir anı, tatlı bir yerde bulundu.','Tribünler ayağa kalktı! Bu anı artık şehrin ekranlarında.','Okulun arkasında saklanıyordu. Kimse göremedi, sen buldun.','Martı pes etti, fotoğraf senin oldu.','Damalı bayrak senin! Kupanın yanındaki anı da öyle.','Onu havada yakaladın. Işıklı bir gece geri geldi.','Beş ışık yandı, meydan uyandı. Geçen yılın ağacı da burada.','Albümün son kayıp anısı. Hepsi yeniden bir arada.'];
+const METIN=['Rüzgâr onu kumsala kadar taşımış. Albümün ilk sayfası yerine döndü.','Kafenin tam önüne düşmüş. Tatlı bir anı, tatlı bir yerde bulundu.','Tribünler ayağa kalktı! Bu anı artık şehrin ekranlarında.','Okulun arkasında saklanıyordu. Kimse göremedi, sen buldun.','Martı pes etti, fotoğraf senin oldu.','Damalı bayrak senin! Kupanın yanındaki anı da öyle.','Onu havada yakaladın! Böyle uçan başka bir anı yok.','Beş ışık yandı, meydan uyandı. Bir anı daha yerine döndü.','Albümün son kayıp anısı. Hepsi yeniden bir arada.'];
 export const flas=()=>{son.ga.value=.9;cal('flas')};
 const doluP=new Set;
 function panoBul(x,z){const u=p=>Math.hypot(p.x-x,p.z-z)+((p.ck??=ekranCek(p).iyi?0:1)?90:0);return panolar.filter(p=>p.w>5&&!doluP.has(p)).sort((a,b)=>u(a)-u(b))[0]}
@@ -88,11 +104,11 @@ export function ekranCek(p){const s=Math.sin(p.ry),c=Math.cos(p.ry),y=p.m.positi
   for(const [u,v,w] of y<14?[[13.5,6,-4.8],[13.5,-6,-4.8]]:[[25,5,6],[25,-5,6],[25,10,6],[25,-10,6],[21,13,5],[21,-13,5],[27,4,9],[27,-4,9],[26,12,10],[26,-12,10],[30,-3,15]]){const a=yer(u,v,w),b=y<14?yer(u*.74,-v*.3,w*.75):yer(u*.6,v*.35,w*.66);let iyi=1;for(let i=0;i<=8&&iyi;i++){const q=ara(a,b,i/8);if(dolu(q,2.4))iyi=0;for(let k=1;k<9&&iyi;k++)if(y>14&&(dolu(ara(q,e,k/9),.5)||i>2&&k<8&&dolu(ara(q,e2,k/9),.2)))iyi=0}if(iyi)return{p0:a,p1:b,iyi:1}}
   return{p0:yer(30,0,18),p1:yer(20,0,11)}}
 const hepsiDolu=()=>{const L=[...resimler.ani,...resimler.album];panolar.forEach((p,i)=>{if(!doluP.has(p)&&p.w>5){panoKoy(p,L[i%L.length]);doluP.add(p)}})};
-export function panolariDoldur(){doluP.clear();panolar.forEach(panoSil);D.bulunan.forEach(i=>{const p=panoBul(YR[i][0],YR[i][1]);if(p){doluP.add(p);panoKoy(p,resimler.ani[i])}});if(D.bitti)hepsiDolu()}
+export function panolariDoldur(){doluP.clear();panolar.forEach(panoSil);D.bulunan.forEach(i=>{const p=panoBul(YR[i][0],YR[i][1]);if(p){doluP.add(p);p.f=paket.ani[i].i;panoKoy(p,resimler.ani[i])}});if(D.bitti)hepsiDolu()}
 const YR=[[-214,-72],[-113,-60],[110,-144],[160,18],[-36,72],[-180,86],[-226,36],[0,0],[63,121]];
-async function ani(i,o={}){hedefKoy(null);flas();cal('bul',0,.12);konfeti(A.x,A.y+1.5,A.z,70,.8);D.hizlan=.12;A.kilit=1;hudAc(0);const a0=A.h;kam.sinema={fn:(t,p,h)=>{const a=a0+.7+t*5;p.set(A.x+Math.sin(a)*6.4,A.y+1.7,A.z+Math.cos(a)*6.4);h.set(A.x,A.y+.7,A.z)},duz:1,sure:60,f0:48,t:0};kamKaris(.8);await sn(.35);const P=paket.ani[i];await kartBekle(kart(P,`Anı ${i+1} / 9`,o.bas||'Anı bulundu',o.metin||P.metin||METIN[i]));
-  D.hizlan=1;if(!D.bulunan.includes(i))D.bulunan.push(i);D.gorev=i+1;kaydet();const p=o.pano===0?null:panoBul(YR[i][0],YR[i][1]);
-  if(p){doluP.add(p);kam.sinema={...ekranCek(p),h0:[p.x,p.m.position.y-.4,p.z],sure:3.5,f0:50,f1:46,t:0};film(1);tazele();altyazi(['Şehrin ekranlarından biri yeniden canlandı.','Bir ekran daha aydınlandı.','Anılar geri geldikçe şehir ışıldıyor.'][i%3]);await sn(.9);panoKoy(p,resimler.ani[i]);cal('isik',i);await sn(2.6);film(0)}
+async function ani(i,o={}){elde=i;hedefKoy(null);flas();cal('bul',0,.12);konfeti(A.x,A.y+1.5,A.z,70,.8);D.hizlan=.12;A.kilit=1;hudAc(0);const a0=A.h;kam.sinema={fn:(t,p,h)=>{const a=a0+.7+t*5;p.set(A.x+Math.sin(a)*6.4,A.y+1.7,A.z+Math.cos(a)*6.4);h.set(A.x,A.y+.7,A.z)},duz:1,sure:60,f0:48,t:0};kamKaris(.8);await sn(.35);const P=paket.ani[i];await kartBekle(kart(P,`Anı ${i+1} / 9`,o.bas||'Anı bulundu',[o.metin||P.metin||METIN[i],yasSoz(P)].join(' ').trim()));
+  D.hizlan=1;if(!D.bulunan.includes(i))D.bulunan.push(i);elde=-1;D.kol.add(P.i);if(D.sec)D.sec[i]=P.i;D.gorev=i+1;kaydet();const p=o.pano===0?null:panoBul(YR[i][0],YR[i][1]);
+  if(p){doluP.add(p);kam.sinema={...ekranCek(p),h0:[p.x,p.m.position.y-.4,p.z],sure:3.5,f0:50,f1:46,t:0};film(1);tazele();altyazi(`“${P.ad}” şimdi şehrin ekranında.`);await sn(.9);p.f=P.i;panoKoy(p,resimler.ani[i]);cal('isik',i);await sn(2.6);film(0)}
   if(o.koy)koy(...o.koy);kam.sinema=null;if(p)son.ka.value=1;else if(!o.koy)kamKaris(1);A.kilit=0;hudAc(1)}
 const kartBekle=p=>{let b=0;p.then(()=>b=1);return bekle(()=>b)};
 
@@ -107,7 +123,7 @@ async function acilis(){koy(-176.95,104,PI);gunAyar(gun.hedef=.12,1);await sahne
 
 /* ---------- görevler ---------- */
 export const BOLUM=['Kumsaldaki iz','Waffle molası','Düdük çalmadan','Sıcak, soğuk','Martının peşinde','Yılbaşı Grand Prix’si','Uçan fotoğraf','Meydanın ışıkları','Eve dönüş'];
-const basla=(i,m,g,w=0)=>{D.gorev=i;kaydet();gorevYaz(i+1,BOLUM[i],m);gun.hedef=g;D.islak=w;muzik(g>2?'gece':'gezi')};
+const basla=(i,m,g,w=0)=>{D.f1=i===5||i===6?1:0;/* yarış ve rampa Formula 1 ile yapılır */D.gorev=i;kaydet();gorevYaz(i+1,BOLUM[i],m);gun.hedef=g;D.islak=w;muzik(g>2?'gece':'gezi')};
 async function g1(){basla(0,'Yeşil okları izle, kumsala in',.2);telsiz('muh',egim.kip&&olcuVar()?'Telsiz kontrol. Gaza bas, ekranı direksiyon gibi sağa sola eğ ve yeşil okları izle!':'Telsiz kontrol. Beni duyuyorsan gaza bas ve yeşil okları izle!');const u=git(-213,-72,{foto:0,r:4.6});u.catch(()=>{});await bekle(()=>A.z<44||Math.hypot(A.x+213,A.z+72)<50);telsiz('str','İlk fotoğraf kumsala düşmüş. Palmiyelerin arasından sahile in.');await u;await ani(0);telsiz('muh','Harika! Bir ekran canlandı bile. Sekiz anı daha var.')}
 async function g2(){basla(1,'Yıldızları izle, turbonu doldur',.42);telsiz('str','Rüzgâr ikinci fotoğrafı şehre uçurmuş. Ardında yıldızlar bırakmış, onları izle.');const P=serit([[-180,-84],[-180,-180],[-36,-180],[-36,-36],[-108,-36],[KAFE.x,KAFE.z,1]]).R,L=[],n=28,T1=P[P.length-1][2];for(let k=0;k<n;k++){const s=12+k*(T1-30)/(n-1);let i=0;while(i<P.length-2&&P[i+1][2]<s)i++;const a=P[i],b=P[i+1],t=(s-a[2])/Math.max(.01,b[2]-a[2]);L.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])}
   // yıldızlar yolu gösterir; kaçan yıldız için geri dönmek gerekmez
@@ -136,29 +152,42 @@ export function aileKoy(){if(anne.length)return;anne=[kisiKoy({x:62.1,z:126.2,h:
 let fise=0;
 /* finalde evin önündeki kaldırım boş kalsın */
 function onuAc(v){for(const p of yayalar){if(!v){p.gizli=0;continue}if(p.yol)for(let s=0;s<p.yol.L;s+=4){const q=p.yol(s);if(Math.hypot(q[0]-62.5,q[1]-120)<17){p.gizli=1;break}}}}
-async function finalS(){muzik('final');hedefKoy(null);onuAc(1);film(1);altyazi('Tam zamanında geldin!');koy(64.4,115.3,.05);tazele(5);A.kilit=1;kam.sinema={p0:[60.8,2,109.8],p1:[61.3,1.75,112.4],h0:[63.1,1.2,122],h1:[62.9,1.5,126.3],sure:4.8,f0:58,f1:43,t:0};await sn(4.5);film(0);const P=paket.ani[8];await kartBekle(kart(P,'Anı 9 / 9','Son anı',P.metin||METIN[8]));if(!D.bulunan.includes(8))D.bulunan.push(8);D.gorev=9;D.bitti=1;kaydet();
-  film(1);altyazi('');kam.sinema={p0:[63.4,1.7,131.6],p1:[63.2,1.9,130.4],h0:[62.6,3.2,112],h1:[62.4,6.5,100],sure:6.4,f0:58,f1:62,t:0};await sn(1.1);for(let k=5;k>0;k--){buyuk(k);cal('say');await sn(1)}buyuk('MUTLU YILLAR!');cal('can');cal('zafer',0,.2);fise=1;agacIsik.value=1.35;kam.sinema={p0:[63.2,2,131],p1:[70,50,196],h0:[62.5,14,96],h1:[14,44,10],sure:9,f0:62,f1:64,t:0};for(let k=0;k<6;k++)fisek(8+k*20,34+(k%2)*22,62+k%3*9,2.8);hepsiDolu();await sn(6);altyazi('Dokuz anı yeniden bir arada.');await sn(4);altyazi('Albümün son sayfası ise boş. Çünkü en güzel anı, bu akşam birlikte çekeceğiniz fotoğraf.');await sn(6.5);film(0);await kartBekle(albumAc(D.bulunan,D.ek,1));fise=0;onuAc(0);kam.sinema=null;kamKaris(1.4);A.kilit=0;hudAc(1);D.mod='serbest';calis(serbest)}
+async function finalS(){muzik('final');hedefKoy(null);onuAc(1);film(1);altyazi('Tam zamanında geldin!');koy(64.4,115.3,.05);tazele(5);A.kilit=1;kam.sinema={p0:[60.8,2,109.8],p1:[61.3,1.75,112.4],h0:[63.1,1.2,122],h1:[62.9,1.5,126.3],sure:4.8,f0:58,f1:43,t:0};await sn(4.5);film(0);elde=8;const P=paket.ani[8];await kartBekle(kart(P,'Anı 9 / 9','Son anı',[P.metin||METIN[8],yasSoz(P)].join(' ').trim()));if(!D.bulunan.includes(8))D.bulunan.push(8);elde=-1;D.kol.add(P.i);if(D.sec)D.sec[8]=P.i;D.gorev=9;D.bitti=1;kaydet();
+  film(1);altyazi('');kam.sinema={p0:[63.4,1.7,131.6],p1:[63.2,1.9,130.4],h0:[62.6,3.2,112],h1:[62.4,6.5,100],sure:6.4,f0:58,f1:62,t:0};await sn(1.1);for(let k=5;k>0;k--){buyuk(k);cal('say');await sn(1)}buyuk('MUTLU YILLAR!');cal('can');cal('zafer',0,.2);fise=1;agacIsik.value=1.35;kam.sinema={p0:[63.2,2,131],p1:[70,50,196],h0:[62.5,14,96],h1:[14,44,10],sure:9,f0:62,f1:64,t:0};for(let k=0;k<6;k++)fisek(8+k*20,34+(k%2)*22,62+k%3*9,2.8);hepsiDolu();await sn(6);altyazi('Dokuz anı yeniden bir arada.');await sn(4);altyazi('Albümün son sayfası ise boş. Çünkü en güzel anı, bu akşam birlikte çekeceğiniz fotoğraf.');await sn(6.5);film(0);await kartBekle(albumAc({L:paket.ani.slice(0,9),son:1}));fise=0;onuAc(0);kam.sinema=null;kamKaris(1.4);A.kilit=0;hudAc(1);D.mod='serbest';calis(serbest)}
 /* gökyüzünde aralıksız havai fişek */
 let fz=0;const fisekTik=dt=>{if(!fise)return;fz-=dt;if(fz<0){fz=.2+Math.random()*.36;fisek(-62+Math.random()*170,-40+Math.random()*112,62+Math.random()*40,2.4+Math.random()*1.5)}};
 
 /* ---------- serbest sürüş: gizli fotoğraflar, istenirse yarış ---------- */
-const GIZ=[[-212,20],[-72,-108],[150,-176.9],[176.9,-40],[126,24],[-100,72],[-218,140],[30,-104.9]];
-async function serbest(){D.mod='serbest';muzik(gun.hedef>2?'gece':'gezi');aileKoy();const n=paket.album.length;telsiz('muh',n&&D.ek.length<n?'Şehirde gizli fotoğraflar kaldı. Haritadaki sarı noktalara bak.':'Şehir senin! Üstte küçük hedefler yazıyor, istersen dene.');
-  for(;;){const L=GIZ.map((g,i)=>({x:g[0],z:g[1],i})).filter(g=>g.i<n&&!D.ek.includes(g.i));D.gizli=L;gorevYaz('',L.length?`Gizli fotoğraflar: ${n-L.length} / ${n}`:'Serbest sürüş',hedefYazi());let yk=null;const s=await bekle(()=>{let m=1e9;for(const g of L){const d=Math.hypot(g.x-A.x,g.z-A.z);if(d<m){m=d;yk=g}}if(yk&&m<70){if(hedef?.i!==yk.i)hedefKoy({...yk,foto:yk.i,ek:1,yolYok:1})}else if(hedef)hedefKoy(null);if(m<4.8)return'bul';if(Math.hypot(A.x+176.95,A.z-92)<9&&Math.abs(A.v)<1.2)return'yaris';return 0});
-    if(s==='bul'){const P=paket.album[yk.i];hedefKoy(null);flas();cal('bul');konfeti(A.x,1.5,A.z,60,.8);D.hizlan=.1;A.kilit=1;hudAc(0);D.ek.push(yk.i);kaydet();await kartBekle(kart(P,`Gizli anı ${D.ek.length} / ${n}`,'Bir anı daha',P.metin||'Bu fotoğraf da albüme eklendi.'));D.hizlan=1;A.kilit=0;hudAc(1)}
+const GIZ=[[-212,20],[-72,-108],[150,-176.9],[176.9,-40],[126,24],[-100,72],[-218,140],[30,-104.9]],karistir=L=>L.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]),biri=L=>L[Math.random()*L.length|0];
+/* gizli fotoğrafların yeri her başlayışta başkadır: caddeden düz gidilebilen boş kaldırım, avlu, park ve kumsal noktaları */
+export function gizliYer(n){const s=[],ac=(a,b,x,z)=>{const k=Math.ceil(Math.hypot(x-a,z-b)/1.3);for(let i=1;i<=k;i++)if(!bosMu(lerp(a,x,i/k),lerp(b,z,i/k),1.5))return 0;return 1},uy=(x,z)=>!s.some(q=>Math.hypot(q[0]-x,q[1]-z)<64)&&Math.hypot(x-A.x,z-A.z)>42&&Math.hypot(x+176.95,z-92)>26&&x<190&&Math.abs(z)<212&&!RD.some(r=>Math.abs(x-r)<10||x>-190&&Math.abs(z-r)<10)&&bosMu(x,z,2.6);
+  for(let t=0;t<1500&&s.length<n;t++){let x,z,a,b;if(Math.random()<.16){b=biri(AC);a=-194;x=-204-Math.random()*26;z=b+(Math.random()-.5)*56}else{const r=biri(RD),u=(Math.random()-.5)*2*RD[RD.length-1],d=(Math.random()<.5?-1:1)*(11+Math.random()*24);if(Math.random()<.5){x=r+d;z=b=u;a=r}else{x=a=u;z=r+d;b=r}}if(uy(x,z)&&ac(a,b,x,z))s.push([x,z,a,b])}
+  for(const q of karistir(GIZ))if(s.length<n&&uy(...q))s.push(q);return s}
+/* bir caddenin sağ şeridinde rastgele boş yer: x, z, yön */
+export const rastgeleYol=()=>{for(let t=0;t<90;t++){const r=biri(RD),y=Math.random()<.5?1:-1,u=biri(BC)+(Math.random()-.5)*36,d=Math.random()<.5,x=d?r-y*3.05:u,z=d?u:r+y*3.05;if(bosMu(x,z,2.4))return[x,z,d?y>0?0:PI:y*PI/2]}return[-32.95,16,PI]};
+/* serbest sürüşte şehrin ekranlarında havuzdan rastgele fotoğraflar döner */
+let pnT=0;const panoYeni=async(p,i)=>{const n=nesil,o=H[i],t=o&&await dokuAl(o);if(t&&n===nesil){p.f=i;panoKoy(p,t)}};
+async function panoSerbest(){const n=nesil,L=rastgeleSec(panolar.length,D.gsec);pnT=1e9;for(let k=0;k<panolar.length&&L.length;k++){await panoYeni(panolar[k],L[k%L.length]);if(n!==nesil)return}pnT=12}
+const panoDon=ham=>{if((pnT-=ham)>0)return;pnT=9;const[i]=rastgeleSec(1,[...D.gsec,...panolar.map(q=>q.f)]);if(i!==undefined)panoYeni(biri(panolar),i).then(birak)};
+/* sekiz yeni fotoğraf, sekiz yeni yer. Bulunmamış kaldıysa yalnız onlar saklanır */
+function gizliKur(){const L=hz.giz||rastgeleSec(8,D.sec||[],D.kol),y=L.filter(i=>!D.kol.has(i));hz.giz=null;D.ek=[];D.gsec=y.length?y:L;D.yer=gizliYer(D.gsec.length);D.gsec.length=D.yer.length;yuva('album',D.gsec)}
+async function serbest(){D.mod='serbest';muzik(gun.hedef>2?'gece':'gezi');aileKoy();gizliKur();panoSerbest();telsiz('muh',D.gsec.length?'Rüzgâr şehre yeni fotoğraflar dağıttı. Haritadaki sarı noktalara bak.':'Şehir senin! Üstte küçük hedefler yazıyor, istersen dene.');
+  for(;;){const n=D.gsec.length,L=D.yer.map((g,i)=>({x:g[0],z:g[1],i})).filter(g=>!D.ek.includes(g.i));D.gizli=L;gorevYaz('',L.length?`Gizli fotoğraflar: ${D.ek.length} / ${n}`:'Serbest sürüş',hedefYazi());let yk=null;const s=await bekle(()=>{let m=1e9;for(const g of L){const d=Math.hypot(g.x-A.x,g.z-A.z);if(d<m){m=d;yk=g}}if(yk&&m<70){if(hedef?.i!==yk.i)hedefKoy({...yk,foto:yk.i,ek:1,yolYok:1})}else if(hedef)hedefKoy(null);if(m<4.8)return'bul';if(Math.hypot(A.x+176.95,A.z-92)<9&&Math.abs(A.v)<1.2)return'yaris';return 0});
+    if(s==='bul'){const P=paket.album[yk.i];hedefKoy(null);flas();cal('bul');konfeti(A.x,1.5,A.z,60,.8);D.hizlan=.1;A.kilit=1;hudAc(0);D.ek.push(yk.i);D.gsec[yk.i]=P.i;D.kol.add(P.i);kaydet();await kartBekle(kart(P,`Gizli anı ${D.ek.length} / ${n}`,'Bir anı daha',[P.metin||'Bu fotoğraf da albüme eklendi.',yasSoz(P)].join(' ').trim()));D.hizlan=1;A.kilit=0;hudAc(1);
+      if(D.ek.length>=n){D.gizli=[];gorevYaz('','Serbest sürüş',hedefYazi());if(D.kol.size>=H.length){konfeti(A.x,3,A.z,260,1.3);telsiz('str','Bütün anıları buldun, albüm tamam! Seninle gurur duyuyoruz.');await bekle(()=>0)}await sn(2.5);telsiz('str','Hepsini buldun! Rüzgâr yeni fotoğraflar dağıttı, haritaya bak.');hz.giz=null;gizliKur()}}
     else{hedefKoy(null);const y=await yarisYap();son.ka.value=1;koy(-176.95,60,PI);if(y===1)ilerle('yaris',1,1)}}}
 
 /* ---------- dışarıdan çağrılanlar ---------- */
 const GL=[g1,g2,g3,g4,g5,g6,g7,g8,g9],BAS=[[-176.95,104,PI],[-176.95,-60,PI],[-111.05,-52,0],[104.95,-120,0],[150,32.95,-PI/2],[-111.05,50,0],[-176.95,60,PI],[-176.95,14,PI],[-32.95,10,PI]],GN=[.12,.42,.62,.85,1,1.25,1.72,2.5,3];
 export function hikaye(i=0,film1=1){dur();D.mod='hikaye';panolariDoldur();trafikAc(true);agacIsik.value=i>7?1.35:i===7?.02:.15;D.kar=i>7?1:0;A.ers=1;koy(...BAS[i]);if(i||!film1)gunAyar(gun.hedef=GN[i],1);U.uWet.value=D.islak=[0,0,0,0,0,0,.35,.9,.85][i];hudAc(1);return calis(async()=>{if(!i&&film1)await acilis();hudAc(1);for(let k=i;k<9;k++){await GL[k]()}})}
-export function serbestBasla(){dur();panolariDoldur();trafikAc(true);agacIsik.value=1.35;D.kar=0;koy(-32.95,16,PI);hudAc(1);A.ers=1;return calis(serbest)}
+export function serbestBasla(){dur();doluP.clear();panolar.forEach(panoSil);trafikAc(true);agacIsik.value=1.35;D.kar=0;koy(...rastgeleYol());hudAc(1);A.ers=1;return calis(serbest)}
 export function saat(v){gun.hedef=v;gunAyar(v,1);D.islak=v>1.5?.85:0;U.uWet.value=D.islak;D.kar=v>2.6?1:0}
 let ht=0;
 /* yarışta küçük haritaya parkurun kendisi çizilir */
 let pyP=null,pyL=null;const pistYol=()=>{if(pyP!==pist){pyP=pist;pyL=[];for(let i=0;i<pist.N;i+=3)pyL.push([pist.PX[i],pist.PZ[i]]);if(pist.kap)pyL.push(pyL[0])}return pyL};
-export function gorevTik(dt,ham){kosul(dt,ham);fisekTik(ham);yolTik(dt);ucanTik(ham);const t=performance.now()*.001;
+export function gorevTik(dt,ham){kosul(dt,ham);if(D.mod==='serbest'&&!yarisD.acik)panoDon(ham);fisekTik(ham);yolTik(dt);ucanTik(ham);const t=performance.now()*.001;
   if(foto.visible&&!foto.tasi){foto.rotation.y=t*1.25;const h=hedef;if(h)foto.position.y=(h.y||zeminY(h.x,h.z))+1.75+Math.sin(t*2)*.16}else if(foto.tasi)foto.rotation.y=Math.atan2(cam.position.x-foto.position.x,cam.position.z-foto.position.z)+Math.sin(t*4)*.45;
   let n=0;for(const q of toplar){o3.position.set(q.x,q.y+Math.sin(t*2.4+q.x)*.14,q.z);o3.rotation.set(0,t*2.2+q.z,0);o3.scale.setScalar(q.b);o3.updateMatrix();yM.setMatrixAt(n,o3.matrix);yM.setColorAt(n,rc.set(q.c));n++}yM.count=n;yM.instanceMatrix.needsUpdate=true;yM.instanceColor.needsUpdate=true;
   for(const k of['ga','ka'])son[k].value=Math.max(0,son[k].value-ham*(k==='ga'?1.9:1.5));kar.value=lerp(kar.value,D.kar?1:0,Math.min(1,ham*.5));
   const g=hedef||(toplar.length&&!D.okYok?enYakin():null);isaret(kam.sinema||!g?null:g);
-  if((++ht)%2===0&&!$('hud').classList.contains('soluk')){const dg=[];if(yarisD.acik)for(const r of rakipler)if(!r.elen)dg.push({x:r.x,z:r.z,c:r.c,r:10});for(const q of toplar)dg.push({x:q.x,z:q.z,c:'#ffd34d',r:6});if(D.mod==='serbest'){for(const q of D.gizli||[])dg.push({x:q.x,z:q.z,c:'#ffb30f',r:9});dg.push({x:-180,z:86,c:'#e3132c',r:9})}harita(yarisD.acik?pistYol():yolC,g,dg)}}
+  if((++ht)%2===0&&!$('hud').classList.contains('soluk')){const dg=[];if(yarisD.acik)for(const r of rakipler)if(!r.elen)dg.push({x:r.x,z:r.z,c:r.c,r:10});for(const q of toplar)dg.push({x:q.x,z:q.z,c:'#ffd34d',r:6});if(D.mod==='serbest'){for(const q of D.gizli||[])dg.push({x:q.x,z:q.z,c:'#ffb30f',r:9,kn:1});dg.push({x:-180,z:86,c:'#e3132c',r:9})}harita(yarisD.acik?pistYol():yolC,g,dg)}}

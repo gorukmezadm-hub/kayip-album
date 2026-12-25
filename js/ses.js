@@ -77,8 +77,10 @@ const kis=(t,g)=>{const p=muzD.gain;p.cancelScheduledValues(t);p.setTargetAtTime
 /* ---------- her kare: motor, lastik, rüzgâr, şehir ---------- */
 /* hedef gerçekten değişince yazılır, eski olaylar ara sıra silinir: Safari her yeni olayda listeyi baştan tarar, uzun oyunda ses takılmasın */
 let qT=0;const q=(p,v,s=.04)=>{if(!p||!Number.isFinite(v))return;const e=p._h;if(e!==undefined&&Math.abs(v-e)<=Math.abs(e)*.004+1e-5)return;p._h=v;if((p._n=(p._n||0)+1)>400){p._n=0;p.cancelScheduledValues(0)}p.setTargetAtTime(v,qT,s)};
+/* aracın motor sesi: F1'e göre devir perdesi */
+const PES={drift:.56,ssedan:.5,luks:.4,spor:.6,cip:.38,pikap:.36,dolmus:.33,kamyon:.24};
 /* devir: vites oranı sabittir, bir üst vitese geçince devir (vites-1)/vites katına iner; duran arabada rölanti, kalkışta debriyaj kaçırır */
-const devirSes=(A,hz,g)=>{if(A.kilit)return clamp((A.devir-.3)*1.35,0,1)*.8+.2;const o=clamp(hz/57,0,1)*8.15,n=Math.min(8,Math.floor(o)+1),r=A.v<-.3?.3+.25*hz/9:o/n;return Math.max(r,n===1?.2+.28*g:.2)+(A.hava?.06:0)};let devS=.2;
+const devirSes=(A,hz,g)=>{if(A.kilit)return clamp((A.devir-.3)*1.35,0,1)*.8+.2;const vk=A.OL?A.P.vites:8,o=clamp(hz/(A.OL?A.P.vm*1.25:57),0,1)*(vk+.15),n=Math.min(vk,Math.floor(o)+1),r=A.v<-.3?.3+.25*hz/9:o/n;return Math.max(r,n===1?.2+.28*g:.2)+(A.hava?.06:0)};let devS=.2;
 let surV=0,surT=-9,fisV=0,fisT=-9,vit=1,blip=0,kes=0,gazS=0,spin=0,birak=9,sonG=0,sonT=0,kusT=5,uzT=14,dalgaF=0;
 export const surtme=v=>{surV=clamp(v||0,0,1);if(C)surT=C.currentTime};
 /* kırık hidrantın sürekli fışırtısı, istenirse her kare çağrılır (0..1) */
@@ -90,10 +92,10 @@ export function motorTik(A,ac){dinA=A;if(!C)return;const t=C.currentTime,dt=clam
   const hz=Math.abs(A.v||0);if(A.vites!==vit){if(A.vites<vit&&hz>4){blip=1;if(Math.random()<.8)patla1(t+.03,.1)}else if(A.vites>vit){kes=t+.042;patla1(t+.012,.12+.06*A.gaz)}vit=A.vites}blip*=Math.exp(-dt*9);
   // gazı bırakınca egzoz çatırdar
   const g=A.gaz||0;const d1=devS;if(sonG>.5&&g<.1&&d1>.5){birak=0;pat(t,.16,.035,'highpass',2600,.7,ef,900)}sonG=g;birak+=dt;if(birak<1.2&&d1>.45&&Math.random()<dt*13*(1.2-birak))patla1(t+R(0,.02),R(.04,.13));
-  gazS+=(Math.max(g,blip*.7)-gazS)*Math.min(1,dt*18);devS+=(devirSes(A,hz,g)-devS)*Math.min(1,dt*(blip>.3?34:24));const d=clamp(devS+blip*.07,.2,1.08),dv=3150+d*9050+(A.turbo?260:0),y=clamp(gazS+(A.hava?.15:0),0,1);
+  gazS+=(Math.max(g,blip*.7)-gazS)*Math.min(1,dt*18);devS+=(devirSes(A,hz,g)-devS)*Math.min(1,dt*(blip>.3?34:24));const d=clamp(devS+blip*.07,.2,1.08),ps=PES[A.ad]||1,dv=(3150+d*9050+(A.turbo?260:0))*ps,y=clamp(gazS+(A.hava?.15:0),0,1);
   for(const m of G.m){const u=Math.log(dv/m.dv)/.36,w=Math.max(0,1-Math.abs(m.dv===5600&&u<0||m.dv===11600&&u>0?0:u)),k=Math.sin(w*Math.PI/2);q(m.r,dv/m.dv,.022);q(m.g,k*(m.y?Math.sqrt(y):Math.sqrt(1-y)*.72),.03)}
-  q(G.md,t<kes?.16:1,t<kes?.004:.014);q(G.ms,1500+d*2600+y*(2600+d*3600));q(G.mg,(.046+.026*d+.072*y*(.7+.3*d))*(konU?.62:1),konU?.12:.04);q(G.my,sesA.muzik?-5:0,.3);
-  spin+=((.25+.75*y)*d-spin)*Math.min(1,dt*2.6);/* ince ıslık 4 kHz üstüne çıkmaz: uzun düzlükte kulak tırmalamasın */q(G.io,1850+spin*1900,.05);q(G.io2,2790+spin*2850,.05);q(G.ig,.0016+.0042*spin*spin);const har=A.fren&&hz>6?1:0;q(G.eo,har?240+hz*17:420+hz*21,.05);q(G.eg,A.turbo?.03:har?.012:0,.06);
+  q(G.md,t<kes?.16:1,t<kes?.004:.014);q(G.ms,1500+d*2600+y*(2600+d*3600));q(G.mg,(.046+.026*d+.072*y*(.7+.3*d))*(konU?.62:1)*(ps<1?1.5:1),konU?.12:.04);q(G.my,sesA.muzik?-5:0,.3);
+  spin+=((.25+.75*y)*d-spin)*Math.min(1,dt*2.6);/* ince ıslık 4 kHz üstüne çıkmaz: uzun düzlükte kulak tırmalamasın */q(G.io,1850+spin*1900,.05);q(G.io2,2790+spin*2850,.05);q(G.ig,(.0016+.0042*spin*spin)*(ps<1?.15:1));const har=A.fren&&hz>6?1:0;q(G.eo,har?240+hz*17:420+hz*21,.05);q(G.eg,A.turbo?.03:har?.012:0,.06);
   const isl=U.uWet.value;if(G.l){const k=A.hava||A.yer!=='yol'?0:clamp((A.kayma-2.4)*.042,0,.2)+(A.fren&&hz>17?.04+.03*Math.min(1,hz/40):0);q(G.l.g,Math.min(.22,k)*(1-isl*.65),.05);q(G.l.r,clamp(.8+hz*.0055+Math.min(.14,A.kayma*.012)+(A.fren?-.06:0),.75,1.25),.06)}
   const v2=Math.pow(hz/57,2);dalgaF+=dt;q(G.rg,clamp(v2*.17,0,.2),.08);q(G.rg2,clamp(v2*(.075+.03*Math.sin(dalgaF*2.3)+.02*Math.sin(dalgaF*5.1)),0,.12)+(A.yer==='yol'&&!A.hava?isl*.05*Math.min(1,hz/30):0),.08);
   if(G.k){q(G.k.g,A.yer==='kum'&&!A.hava?clamp(hz*.02,0,.3):0,.06);q(G.k.r,.75+hz*.012,.1)}}
