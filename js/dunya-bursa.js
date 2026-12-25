@@ -9,12 +9,13 @@ import {YERLER} from './bursa-yer.js';
 import * as TR from './bursa-trafik.js';
 import {rotaKur,yanasik,semt} from './bursa-rota.js';
 import {A} from './surus.js';
+import {derinKur} from './bursa-derin.js';
 let M=null;
 export async function kur(P,yr,ara){const V=await veriAl();await ara();for(let i=0;i<P.N;i++)P.PY[i]=V.H(P.PX[i]-OX,P.PZ[i]-OZ)+.03;
   if(!V.camiK){V.camiK={};for(const c of V.cami){const I=Math.floor((c[0]-V.X0)/KB),J=Math.floor((c[1]-V.Z0)/KB);(V.camiK[I+J*V.NX]??=[]).push(c)}V.yapiK={};yapilar(V)}
   const G=new T.Group;M=malzeme(V,Math.min(screen.width,screen.height)<600);await ara();
   const KR=new Map,HC=24,HK=new Map,ay=()=>kalite.ad>2?1250:kalite.ad>1?1050:kalite.ad>0?820:640,ym=()=>kalite.ad>1?300:210;let is=[],etkin=null,X=0,Z=0,acik=0;
-  const H=(x,z)=>V.H(x-OX,z-OZ)+.03;
+  let ust=0;/* yeni yere gelindiyse köprü üstü seçilir */const H=(x,z,yr)=>V.Hk(x-OX,z-OZ,(yr??(ust?1e6:A.y))-.03)+.03;
   /* ---- çarpışma: karo kurulunca kutuları 24 m'lik hücrelere girer ---- */
   const hk=(i,j)=>i*65536+j,kat=(c,L,R)=>{for(const k of L){const r=R(k),a=Math.floor((k[0]-r-V.X0)/HC),b=Math.floor((k[0]+r-V.X0)/HC),d=Math.floor((k[1]-r-V.Z0)/HC),e=Math.floor((k[1]+r-V.Z0)/HC);for(let i=a;i<=b;i++)for(let j=d;j<=e;j++){const q=hk(i,j);let S=HK.get(q);if(!S)HK.set(q,S=[]);S.push(k);k.c=c;(c.hc??=new Set).add(q)}}};
   const cikar=c=>{for(const q of c.hc||[]){const S=HK.get(q)?.filter(k=>k.c!==c);if(S?.length)HK.set(q,S);else HK.delete(q)}c.hc=null};
@@ -37,9 +38,11 @@ export async function kur(P,yr,ara){const V=await veriAl();await ara();for(let i
   const q1={},yakin=(x,z,o=q1)=>V.yakin(x-OX,z-OZ,o);
   const zemin=(x,z)=>{const o=yakin(x,z);if(o.e<(o.i===undefined?0:V.KL[o.i])+.9)return'yol';const t=V.ort(x-OX,z-OZ);return t===1||t===2||cadde.sert(x-OX,z-OZ)?'yol':'cim'};
   const x0=V.X0+OX+30,z0=V.Z0+OZ+30,x1=V.X0+V.NX*KB+OX-30,z1=V.Z0+V.NZ*KB+OZ-30,R0={nx:0,nz:0,d:0};let sinir=null;
+  let fotoMod=0;/* derinlikli fotoğraf açıkken oyunun kendi ağaçları, direkleri görünmez: çarpılmaz da (binalar gerçek yerinde, onlar engel kalır) */
   const duvar=(x,z,r)=>{if(x<x0+r||x>x1-r||z<z0+r||z>z1-r){R0.nx=x<x0+r?1:x>x1-r?-1:0;R0.nz=R0.nx?0:z<z0+r?1:-1;R0.d=Math.min(1.5,R0.nx>0?x0+r-x:R0.nx<0?x-x1+r:R0.nz>0?z0+r-z:z-z1+r);return R0}
     if(sinir){const s=sinir(x,z,r);if(s)return s}
-    const mx=x-OX,mz=z-OZ,L=HK.get(hk(Math.floor((mx-V.X0)/HC),Math.floor((mz-V.Z0)/HC)));if(!L)return 0;let en=0;for(const k of L){const dx=mx-k[0],dz=mz-k[1];if(k.length===3){const l=Math.hypot(dx,dz),d=k[2]+r-l;if(d>en){en=d;R0.nx=dx/(l||1);R0.nz=dz/(l||1)}continue}
+    const mx=x-OX,mz=z-OZ,L=HK.get(hk(Math.floor((mx-V.X0)/HC),Math.floor((mz-V.Z0)/HC)));if(!L)return 0;let en=0;const ay=ust?NaN:A.y;for(const k of L){const dx=mx-k[0],dz=mz-k[1];if(k.length===3){if(fotoMod)continue;const l=Math.hypot(dx,dz),d=k[2]+r-l;if(d>en){en=d;R0.nx=dx/(l||1);R0.nz=dz/(l||1)}continue}
+      /* araba köprüdeyse alttaki bina, alttaysa köprü korkuluğu engel değil */if(k[6]<ay-.8||k[7]>ay+2)continue;
       const a=dx*k[2]+dz*k[3],b=-dx*k[3]+dz*k[2],ca=clamp(a,-k[4],k[4]),cb=clamp(b,-k[5],k[5]);let na=a-ca,nb=b-cb,l=Math.hypot(na,nb),d;if(l>r)continue;if(l<1e-4){const e=k[4]-Math.abs(a),f=k[5]-Math.abs(b);if(e<f){na=Math.sign(a);nb=0;d=e+r}else{na=0;nb=Math.sign(b);d=f+r}}else{na/=l;nb/=l;d=r-l}if(d>en){en=d;R0.nx=na*k[2]-nb*k[3];R0.nz=na*k[3]+nb*k[2]}}
     if(!en)return 0;R0.d=Math.min(1.5,en);return R0};
   const ic=(x,z,p=0)=>{const mx=x-OX,mz=z-OZ,L=HK.get(hk(Math.floor((mx-V.X0)/HC),Math.floor((mz-V.Z0)/HC)));if(!L)return false;for(const k of L){if(k.length===3)continue;const dx=mx-k[0],dz=mz-k[1];if(Math.abs(dx*k[2]+dz*k[3])<k[4]+p&&Math.abs(-dx*k[3]+dz*k[2])<k[5]+p)return true}return false};
@@ -54,21 +57,23 @@ export async function kur(P,yr,ara){const V=await veriAl();await ara();for(let i
     for(const y of YERLER)if(Math.abs(y.x-X)<HB/2+20&&Math.abs(y.z-Z)<HB/2+20){g.fillStyle='#12101c';g.beginPath();g.arc(y.x-x,y.z-z,11,0,7);g.fill();g.fillStyle='#ffb30f';g.beginPath();g.arc(y.x-x,y.z-z,8,0,7);g.fill()}};
   /* ---- tik ---- */
   let sayac=0,eskiH=null;const yerBak=()=>{X=A.x-OX;Z=A.z-OZ};
-  const trafik=TR.kur(V,H,ic,cadde);
-  const w={ox:OX,oz:OZ,g:G,y:H,zemin,duvar,kam:(x,z)=>ic(x,z,.4),koy,harita:har,trafik,rota:rotaKur(V),V,yakin,cadde,ic,fot:cadde.fot,YERLER,KR,
+  /* derinlikli fotoğraf açıkken oyunun kendi binaları, arazisi, ağaçları çizilmez (hepsi fotoğrafta var) */
+  const gizle=v=>{fotoMod=v?1:0;for(const m of[M.bina,M.zemin,M.yol,M.direkM,M.ampulM,M.tabela,M.bitki.agacM,M.bitki.kabukM,M.bitki.palM,M.bitki.caliM])m.visible=!v;uf.visible=!v};
+  const trafik=TR.kur(V,H,ic,cadde),foto=derinKur(V,H,G,gizle);
+  const w={ox:OX,oz:OZ,g:G,y:H,zemin,duvar,kam:(x,z)=>ic(x,z,.4),koy,harita:har,trafik,rota:rotaKur(V),V,yakin,cadde,ic,fot:cadde.fot,YERLER,KR,foto,
     /* bir yere gidince çevresi hemen kurulur (yükleme yazısının arkasında) */
-    async git(x,z,ara=()=>new Promise(r=>setTimeout(r,0))){X=x-OX;Z=z-OZ;etkin=null;bak();while(calis(14))await ara();ciz();trafik.doldur()},
+    async git(x,z,ara=()=>new Promise(r=>setTimeout(r,0))){ust=20;X=x-OX;Z=z-OZ;etkin=null;bak();while(calis(14))await ara();ciz();trafik.doldur()},
     /* yarışta: yalnız Kayapa caddesi, yan sokaklar çitle kapalı, yol boş. gezide her yer açık */
-    async hazir(P,y,ara){const ya=!y.gezi;sinir=ya?cadde.sinir:null;cadde.cit.visible=ya;if(ya){trafik.surt(0);const p=P.cizgi(0);await w.git(p.x,p.z,ara)}},
+    async hazir(P,y,ara){const ya=!y.gezi;foto.ac(!ya);sinir=ya?cadde.sinir:null;cadde.cit.visible=ya;if(ya){trafik.surt(0);const p=P.cizgi(0);await w.git(p.x,p.z,ara)}},
     /* bir yerin yakınında, ona bakan yol noktası */
     yanasik(yr){const p=yanasik(V,yr);return p&&{x:p.x+OX,z:p.z+OZ,h:p.h}},
     /* başlangıç yeri bir duvara denk geldiyse yol boyunca en yakın boş yer (çevresi kurulduktan sonra sorulur) */
     bos(p){const uygun=q=>![-2.4,0,2.4].some(u=>duvar(q.x+Math.sin(q.h)*u,q.z+Math.cos(q.h)*u,1.25));if(uygun(p))return p;const o={},s=Math.sin(p.h),c=Math.cos(p.h);for(let u=0;u<=120;u+=6)for(const y of[1,-1]){V.yakin(p.x-OX+s*u*y,p.z-OZ+c*u*y,o,i=>V.S[i]<6);if(o.k<0)continue;const tek=V.F[o.i]&1,yn=tek||s*o.dx+c*o.dz>=0?1:-1;for(const m of tek?[0]:[Math.min(2.4,V.W[o.i]*.45),0]){const q={x:o.x+OX-o.dz*yn*m,z:o.z+OZ+o.dx*yn*m,h:Math.atan2(o.dx*yn,o.dz*yn)};if(uygun(q))return q}}return p},
     /* bulunulan sokak ve semt */
     ad(x,z){const o=yakin(x,z);return[o.k>=0&&o.e<9?V.ad[V.AD[o.i]]||'':'',semt(V,x-OX,z-OZ)]},
-    tik(dt,cam2,yon){if(!acik)return;yerBak();cadde.g.visible=Math.hypot(X,Z)<1900;if(tf.g.visible=Math.hypot(X-tf.x,Z-tf.z)<2600)tf.tik(dt);if(!(sayac++%20))bak();const yk=KR.has(Math.floor((X-V.X0)/KB)+Math.floor((Z-V.Z0)/KB)*V.NX);calis(!yk?12:kalite.ad>1?3.2:2.4);if(Math.hypot(X-hX,Z-hZ)>150)ciz();trafik.tik(dt)},
+    tik(dt,cam2,yon){if(!acik)return;if(ust)ust--;yerBak();cadde.g.visible=Math.hypot(X,Z)<1900;if(tf.g.visible=Math.hypot(X-tf.x,Z-tf.z)<2600)tf.tik(dt);if(!(sayac++%20))bak();const yk=KR.has(Math.floor((X-V.X0)/KB)+Math.floor((Z-V.Z0)/KB)*V.NX);calis(!yk?12:kalite.ad>1?3.2:2.4);if(Math.hypot(X-hX,Z-hZ)>150)ciz();trafik.tik(dt);foto.tik(dt)},
     saat(){const h=U.uHaz.value;eskiH??=[h.x,h.y];h.y=.0065;h.x=.00105},
-    ac(){acik=1;trafik.ac()},kapa(){acik=0;sinir=null;trafik.kapa();w.rota.temizle();if(eskiH){U.uHaz.value.x=eskiH[0];U.uHaz.value.y=eskiH[1];eskiH=null}},birak(){trafik.kapa();for(const c of KR.values())karoSil(c);KR.clear();HK.clear();M.birak();cadde.birak()}};
+    ac(){acik=1;trafik.ac()},kapa(){acik=0;sinir=null;trafik.kapa();foto.kapa();w.rota.temizle();if(eskiH){U.uHaz.value.x=eskiH[0];U.uHaz.value.y=eskiH[1];eskiH=null}},birak(){trafik.kapa();foto.kapa();for(const c of KR.values())karoSil(c);KR.clear();HK.clear();M.birak();cadde.birak()}};
   yerBak();return w}
 
 /* ---------- uzak manzara ----------
@@ -83,5 +88,5 @@ function ufukKur(V){const u=V.uzak,{nx,nz,ad}=u,p=new Float32Array(nx*nz*3),n=ne
 	float dag=smoothstep(120.,420.,vP.y+90.*(b.g-.5));c=mix(c,vec3(.075,.1,.05)*(.6+.8*a.a),dag);float kar=smoothstep(1230.,1650.,vP.y+420.*(a.g-.5)+200.*(b.a-.5)-260.*(1.-n.y));c=mix(c,vec3(.8,.84,.9),kar);
 	/* uzaktaki mahalleler: çatı ve duvar benekleri */vec2 k=g/19.;float h=h21(floor(k));vec3 e=h<.5?vec3(.3,.12,.07):h<.75?vec3(.5,.47,.42):vec3(.16,.17,.15);c=mix(c,e,vC.a*.75*(1.-smoothstep(1800.,5200.,L))*(1.-dag));
 	float s=max(dot(n,uSunD),0.);c*=uSunC*s*.9+mix(uHor,uTop,.5)*(.5+.5*n.y)*.8;c+=vC.a*(1.-dag)*uNight*vec3(1.,.72,.4)*step(.86,h21(floor(g/27.)))*.5;
-	gl_FragColor=temiz(vec4(haze(c,v,L*.62),1.));}`});
+	gl_FragColor=temiz(vec4(foto(haze(c,v,L*.62),vP,-1.,0.),1.));}`});
   const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=5;o.matrixAutoUpdate=false;o.layers.set(0);return o}

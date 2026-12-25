@@ -19,7 +19,8 @@ export const LW=480; // ışık haritasının kapladığı kenar (m)
 export const U={uSunD:{value:new T.Vector3(-1,.4,0)},uSunC:{value:new T.Color},uHor:{value:new T.Color},uMid:{value:new T.Color},uTop:{value:new T.Color},
   uNight:{value:0},uWet:{value:0},uT:{value:0},uLM:{value:null},uLmB:{value:new T.Vector4(0,0,LW,.2)},uLmK:{value:0},uHaz:{value:new T.Vector3(.0011,.014,.5)},uNz:{value:null},
   uRefl:{value:null},uReflM:{value:new T.Matrix4},uReflK:{value:0},uProbe:{value:null},uProbeK:{value:0},uCar:{value:new T.Vector3},uFar:{value:new T.Vector3(0,1,0)},uBnc:{value:new T.Color(0,0,0)},
-  uHor2:{value:new T.Color},uGH:{value:null},uKal:{value:2}};// uLmB ışık haritasının ortası (x,z), kenarı (m), yükseldikçe sönmesi; uHor2 güneşin karşı ufku, uGH şehir yükseklikleri (R uzak gölge tavanı, G çevre yüksekliği), uKal görüntü kademesi
+  uHor2:{value:new T.Color},uGH:{value:null},uKal:{value:2},
+  uFa:{value:null},uFb:{value:null},uFaC:{value:new T.Vector4},uFbC:{value:new T.Vector4},uFk:{value:new T.Vector3(0,0,1)}};/* uFa,uFb gerçek 360° sokak fotoğrafları, uFaC çekildiği yer + bakış yönü, uFk (b payı, güç, parlaklık) */// uLmB ışık haritasının ortası (x,z), kenarı (m), yükseldikçe sönmesi; uHor2 güneşin karşı ufku, uGH şehir yükseklikleri (R uzak gölge tavanı, G çevre yüksekliği), uKal görüntü kademesi
 
 /* ---------- fotoğraf dokuları (Poly Haven, CC0) ----------
    doku/AD.webp: renk (köşe karartması işlenmiş) · doku/AD_n.webp: gri 2x2 karo = normal x, normal y / pürüz, yükseklik (kayıplı sıkıştırma normali bozmasın diye renk kanalı kullanılmaz).
@@ -64,6 +65,12 @@ export const tane=(()=>{const N=256,h=new Float32Array(N*N);tohum(21);for(let i=
 /* ---------- ortak GLSL ---------- */
 export const ORT=`uniform vec3 uSunD,uSunC,uHor,uHor2,uMid,uTop,uHaz,uCar,uFar,uBnc;uniform vec4 uLmB;uniform float uNight,uWet,uT,uLmK,uKal;uniform sampler2D uLM,uNz,uGH;
 /* sayı olmayan (NaN) ya da sonsuz değer kareye girerse parlama ve küçültme zinciri onu büyük siyah/beyaz bloklara yayar; Metal'de max/min bunu güvenle elemez, bitlerine bakılır */
+/* gerçek sokak fotoğrafı: yüzey, fotoğrafın çekildiği noktadan görüldüğü renge boyanır (bursa-foto.js) */
+uniform sampler2D uFa,uFb;uniform vec4 uFaC,uFbC;uniform vec3 uFk;
+vec3 fot1(sampler2D t,vec4 c,vec3 d){return textureLod(t,vec2((atan(d.x,-d.z)-c.w)*.15915494+.5,.5-asin(clamp(d.y/length(d),-1.,1.))*.31830989),0.).rgb;}
+/* y0..y1: fotoğrafın çekildiği yerden bu uzaklıkta (m) başlar ve tamamlanır; yakındaki yer oyunun kendi görüntüsünde kalır (yere yatık açıda fotoğraf sünüyor) */
+vec3 foto(vec3 c,vec3 p,float y0,float y1){if(uFk.y<.004)return y0<-6.&&uFk.x>.5?uFaC.rgb:c;/* derinlikli kipte yol: fotoğraftaki asfaltın rengi (kabuktaki boşlukların dolgusu) */vec3 d=p-uFaC.xyz;float k=uFk.y*smoothstep(y0,y1,length(d.xz));if(k<.004)return c;vec3 a=fot1(uFa,uFaC,d);if(uFk.x>.004)a=mix(a,fot1(uFb,uFbC,p-uFbC.xyz),uFk.x);return mix(c,a*uFk.z,k);}
+vec3 fotoG(vec3 c,vec3 v){if(uFk.y<.004)return c;vec3 a=fot1(uFa,uFaC,v);if(uFk.x>.004)a=mix(a,fot1(uFb,uFbC,v),uFk.x);return mix(c,a*uFk.z,uFk.y);}
 vec4 temiz(vec4 c){return clamp(mix(c,vec4(0.),greaterThan(floatBitsToUint(c)&0x7fffffffu,uvec4(0x7f800000u))),-4e3,4e3);}
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -96,7 +103,7 @@ float golgeB(sampler2D m,vec2 sz,float bias,vec4 c,vec3 p,vec3 n){
 `;
 const ISIKP=T.ShaderChunk.lights_fragment_begin.replace(/getShadow\(\s*directionalShadowMap\[ i \][^;]*?vDirectionalShadowCoord\[ i \]\s*\)/,'golgeB(directionalShadowMap[i],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowBias,vDirectionalShadowCoord[i],wP,nW)');
 if(!ISIKP.includes('golgeB'))console.warn('gölge parçası bulunamadı');
-let mk=0;const mAd=new Map,malK=o=>{if(o.son)return'm'+(mk++);const k=JSON.stringify([o.C?.name,o.lm,...['vh','vn','v','fh','f0','alb','ro','me','no','em','map','li','out'].map(q=>o[q]||0)]);let n=mAd.get(k);if(!n)mAd.set(k,n='m'+(mk++));return n};// kodu aynı olan malzemeler aynı programı paylaşır: açılışta daha az derleme
+let mk=0;const mAd=new Map,malK=o=>{if(o.son)return'm'+(mk++);const k=JSON.stringify([o.C?.name,o.lm,...['vh','vn','v','fh','f0','alb','ro','me','no','em','map','li','out','foto'].map(q=>o[q]||0)]);let n=mAd.get(k);if(!n)mAd.set(k,n='m'+(mk++));return n};// kodu aynı olan malzemeler aynı programı paylaşır: açılışta daha az derleme
 /* Malzeme üreticisi: three malzemesine sis, gece ışığı ve parça kodları ekler */
 export function mal(p,o={}){const m=new(o.C||T.MeshStandardMaterial)(p),key=malK(o);
   const der=m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,o.u);let v=s.vertexShader,f=s.fragmentShader;
@@ -107,7 +114,7 @@ export function mal(p,o={}){const m=new(o.C||T.MeshStandardMaterial)(p),key=malK
     if(o.alb)f=R(f,'color_fragment','@\n'+o.alb);if(o.ro)f=R(f,'roughnessmap_fragment','@\n'+o.ro);if(o.me)f=R(f,'metalnessmap_fragment','@\n'+o.me);
     if(o.no)f=R(f,'normal_fragment_maps','@\n'+o.no);if(o.em)f=R(f,'emissivemap_fragment','@\n'+o.em);if(o.map)f=R(f,'lights_fragment_maps','@\n'+o.map);
     f=R(f,'lights_fragment_end','@\n{float gA0=acik(wP,nW);reflectedLight.indirectDiffuse*=gA0;reflectedLight.indirectDiffuse+=uBnc*(1.02-gA0)*(.62-.42*dot(nW.xz,normalize(uSunD.xz+1e-5)))*material.diffuseColor;reflectedLight.indirectSpecular*=mix(.45,1.,gA0);}\n'+(o.lm===0?'':'reflectedLight.indirectDiffuse+=lmap(wP)*material.diffuseColor*(.62+.38*nW.y);\n')+(o.li||''));
-    if(o.out)f=R(f,'opaque_fragment',o.out+'\n@');f=R(f,'fog_fragment','gl_FragColor.rgb=haze(gl_FragColor.rgb,wV,wL);\ngl_FragColor=temiz(gl_FragColor);');
+    if(o.out)f=R(f,'opaque_fragment',o.out+'\n@');f=R(f,'fog_fragment','gl_FragColor.rgb=haze(gl_FragColor.rgb,wV,wL);\n'+(o.foto?'gl_FragColor.rgb=foto(gl_FragColor.rgb,wP,'+o.foto+');\n':'')+'gl_FragColor=temiz(gl_FragColor);');
     if(o.son){const t=o.son({v,f});v=t.v;f=t.f}
     s.vertexShader=v;s.fragmentShader=f;m.userData.sh=s};
   m.customProgramCacheKey=()=>m.onBeforeCompile===der?key:key+m.uuid;// başka modül derlemeye ek yaptıysa program paylaşılmaz
@@ -156,6 +163,7 @@ if(env>.5&&uNight>.3&&v.y>-.03&&v.y<.62){// geceleri parlak yüzeylerde şehrin 
  float pe=step(.52,h21(floor(pc)+5.))*step(.18,pf.x)*step(.3,pf.y)*step(v.y,bh)*step(.06,v.y);c+=gk*pe*mix(vec3(1.5,.9,.42),vec3(.8,.95,1.2),step(.78,h21(floor(pc)+9.)))*.9;
  float vt=smoothstep(-.03,.0,v.y)*(1.-smoothstep(.045,.09,v.y));c+=gk*vt*mix(vec3(1.7,1.05,.5),mix(vec3(1.6,.25,1.),vec3(.2,1.2,1.3),step(.5,h11(bn+9.))),step(.6,h11(floor(az*5.)+1.)))*(.35+.9*h11(floor(az*5.)+2.));}
 if(env>.5)c=mix(c,vec3(dot(c,vec3(.32,.5,.18)))*vec3(1.04,1.,.95),.45*(1.-uNight));
+if(env<.5)c=fotoG(c,v);
 gl_FragColor=temiz(vec4(c,1.));}`;
 const skyMat=env=>new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthFunc:T.LessEqualDepth,uniforms:{...U,uSunG,env:{value:env}},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:skyF});
 export const gok=new T.Mesh(new T.SphereGeometry(10,48,32),skyMat(0));gok.frustumCulled=false;gok.renderOrder=50;sc.add(gok);
@@ -305,7 +313,8 @@ export function duzenAyir(){const G=new Set,D={};sc.traverse(o=>{const g=o.geome
   if(o.isInstancedMesh&&!o.customDepthMaterial&&!(o.material.alphaTest>0||o.material.displacementMap))o.customDepthMaterial=D[[!!o.instanceColor,!!o.material.map,o.material.side,o.material.shadowSide]]??=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});if(!o.isInstancedMesh||g.isInstancedBufferGeometry)return;if(!G.has(g)){G.add(g);return}const k=o.geometry=new T.BufferGeometry;Object.assign(k.attributes,g.attributes);k.index=g.index;k.groups=g.groups;k.boundingSphere=g.boundingSphere;k.boundingBox=g.boundingBox;k.userData=g.userData;Object.assign(k.drawRange,g.drawRange)})}
 /* ıslak yolun yansıması iyi kalitenin altında iki karede bir yenilenir (yansıma küpüyle sırayla); arada eski görüntü kendi matrisiyle okunduğu için yerinde durur, kamera sıçrarsa hemen çizilir */
 const yansiT=()=>cn%2===0||!U.uReflK.value||U.uWet.value<.03||Math.abs(vcam.position.x-cam.position.x)+Math.abs(vcam.position.z-cam.position.z)>2.5;
-export function ciz(ilk){if(tazele&&!--tazele)gunAyar(gun.v,1,1);ren.info.reset();cn++;if(cn%30===0&&!ilk)boyBak();const sey=kalite.seyrek&&!ilk;cam.updateMatrixWorld();sc.updateMatrixWorld();if(!sey||cn%2)probCek(ilk);if(!sey||yansiT())yansit();ren.shadowMap.needsUpdate=!sey||kalite.ad>1||cn%2===0;// gölge ana kameranın gördüğü katmanlarla çizilsin; iyi kalitede her kare yenilensin ki hızlıyken titremesin
+/* ana çizimden hemen önce çalışacak işler (kamera yerine oturduktan sonra) */export const onCiz=[];
+export function ciz(ilk){if(tazele&&!--tazele)gunAyar(gun.v,1,1);ren.info.reset();cn++;if(cn%30===0&&!ilk)boyBak();const sey=kalite.seyrek&&!ilk;cam.updateMatrixWorld();sc.updateMatrixWorld();for(const f of onCiz)f();if(!sey||cn%2)probCek(ilk);if(!sey||yansiT())yansit();ren.shadowMap.needsUpdate=!sey||kalite.ad>1||cn%2===0;// gölge ana kameranın gördüğü katmanlarla çizilsin; iyi kalitede her kare yenilensin ki hızlıyken titremesin
   ren.setRenderTarget(rtM);ren.clear();ren.render(sc,cam);
   if(rtM.depthTexture){const nf=mAo.uniforms.nf.value.set(cam.near,cam.far),u=mAo.uniforms,b=mAoB.uniforms,w=rtA[0].width,h=rtA[0].height,tn=Math.tan(cam.fov*PI/360)/cam.zoom;u.dt.value=son.dt.value=rtM.depthTexture;son.nf.value.copy(nf);son.ap.value.set(1/w,1/h);u.px.value.set(1/w,1/h);u.tn.value.set(tn*cam.aspect,tn);u.mer.value=1;gec(mAo,rtA[0]);
     b.dt.value=null;b.t.value=rtA[0].texture;b.px.value.set(1/w,0);gec(mAoB,rtA[1]);b.t.value=rtA[1].texture;b.px.value.set(0,1/h);gec(mAoB,rtA[0]);son.ao.value=rtA[0].texture;son.aoK.value=lerp(1,.8,U.uNight.value)}

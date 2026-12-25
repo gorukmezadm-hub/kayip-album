@@ -28,7 +28,7 @@ export const yolMal=(o={})=>mal({roughness:.9},{u:{...yD.u,uGn:{value:tane},uWn:
   ro:'roughnessFactor=gR;',no:'normal=normalize(normal+(viewMatrix*vec4(gM.x,0.,-gM.y,0.)).xyz);'});
 
 /* arazi: eğime ve yüksekliğe göre iki zemin; aR köşe rengi (r,g,b çarpan, a yola yakınlık) */
-export const araziMal=(o={})=>mal({roughness:1},{u:{...yD.u,uGn:{value:tane},uWn:{value:dalga}},vh:'attribute vec4 aR;varying vec4 vR;',v:'vR=aR;',fh:'varying vec4 vR;uniform sampler2D uGn,uWn;vec2 gN=vec2(0.);float gD=0.;'+yD.h,
+export const araziMal=(o={})=>mal({roughness:1},{foto:o.foto,u:{...yD.u,uGn:{value:tane},uWn:{value:dalga}},vh:'attribute vec4 aR;varying vec4 vR;',v:'vR=aR;',fh:'varying vec4 vR;uniform sampler2D uGn,uWn;vec2 gN=vec2(0.);float gD=0.;'+yD.h,
   alb:`{vec2 g=wP.xz;vec4 n1=texture2D(uNz,g*.43),n2=texture2D(uNz,g*.057),n3=texture2D(uNz,g*.011);float uz=1.-smoothstep(10.,80.,wL);vec3 aw=abs(nW);vec2 yu=aw.x>aw.z?wP.zy:wP.xy;vec4 q1=texture2D(uNz,yu*.16),q2=texture2D(uNz,yu*vec2(.03,.21));
 	vec3 d=mix(${o.duz||'vec3(.07,.105,.03),vec3(.16,.175,.06)'},n2.g*.6+n3.a*.4)*(.62+.75*n1.g);vec3 k=mix(${o.dik||'vec3(.16,.135,.11),vec3(.3,.26,.21)'},q2.g*.7+q1.r*.3)*(.6+.7*q1.g);
 	gD=smoothstep(${o.esik||'.8,.62'},nW.y+(n2.g-.5)*.16);vec3 c=mix(d,k,gD)*vR.rgb;${o.ek||''}

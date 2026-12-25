@@ -8,7 +8,7 @@ import {OX,OZ,KB} from './bursa-veri.js';
 import {dugumler,seritM} from './bursa-rota.js';
 const HIZ=[21,17,14,12.5,11,8];/* yol türüne göre, m/sn */
 export function kur(V,H,ic,cadde){let acik=0,sur=0,gz=[],pk=[],say=0,sure=0;const e={},{QX,QZ,QS,QW,QJ,QK,YB,S,W,F,KL,NX,NZ}=V;
-  const egim=(x,z,h)=>-Math.atan((H(x+Math.sin(h)*1.4,z+Math.cos(h)*1.4)-H(x-Math.sin(h)*1.4,z-Math.cos(h)*1.4))/2.8);
+  const egim=(x,z,h,y)=>-Math.atan((H(x+Math.sin(h)*1.4,z+Math.cos(h)*1.4,y)-H(x-Math.sin(h)*1.4,z-Math.cos(h)*1.4,y))/2.8);
   const dugum=dugumler(V),serit=i=>seritM(V,i);
   const karo=(x,z)=>{const I=Math.floor((x-OX-V.X0)/KB),J=Math.floor((z-OZ-V.Z0)/KB);return I<0||J<0||I>=NX||J>=NZ?-1:I+J*NX};
   /* ---- yolda gidenler: önden giden bir nokta (k, s, yön) izlenir ---- */
@@ -18,20 +18,20 @@ export function kur(V,H,ic,cadde){let acik=0,sur=0,gz=[],pk=[],say=0,sure=0;cons
       if(uc||QK[n]&&Math.random()<.22){const L=[];let t=0;V.nokta(q.k,q.y>0?1:0,e);const vx=e.dx*q.y,vz=e.dz*q.y;for(const m of dugum(n)){const r=QW[m];for(const y of[1,-1]){if(y>0?m>=YB[r+1]-1:m<=YB[r])continue;if(y<0&&F[r]&1)continue;const k=y>0?m:m-1;if(k===q.k)continue;V.nokta(k,y>0?0:1,e);const c=(e.dx*vx+e.dz*vz)*y;if(c<-.75)continue;const w=(1+c)*(6.5-S[r]);t+=w;L.push([w,k,y])}}
         if(L.length){t*=Math.random();let s=L[0];for(const a of L){t-=a[0];if(t<=0){s=a;break}}q.k=s[1];q.y=s[2];q.s=q.y>0?QS[q.k]:QS[q.k+1];q.don=1;continue}if(uc)return 0}
       q.k+=q.y}return 1};
-  const koy=(o,dt)=>{o.x=o.mx;o.z=o.mz;o.h=o.mh;o.y=H(o.x,o.z);o.yun=egim(o.x,o.z,o.h);govdeKoy(o,dt)};
+  const koy=(o,dt)=>{o.x=o.mx;o.z=o.mz;o.h=o.mh;o.y=H(o.x,o.z,o.y);o.yun=egim(o.x,o.z,o.h,o.y);govdeKoy(o,dt)};
   const ayri=(x,z,o,r)=>{for(const q of gz)if(q!==o&&!q.gizli&&(q.x-x)**2+(q.z-z)**2<r*r)return 0;return 1};
   const sal=(o,ilk)=>{onar(o);o.durum=0;o.c.kin=1;o.don=o.plan=null;o.sin=0;o.mK=0;const n0=ilk?40:110,n1=ilk?230:270;
     for(let t=0;t<24;t++){const a=Math.random()*6.283,r=n0+Math.random()*(n1-n0),q=karo(A.x+Math.sin(a)*r,A.z+Math.cos(a)*r),L=q<0?null:V.CK[q];if(!L?.length)continue;const k=L[Math.random()*L.length|0],i=QW[k];if(S[i]>5||Math.random()<(S[i]===5?.55:0))continue;const p={k,y:F[i]&1||Math.random()<.5?1:-1,s:0};p.s=QS[k]+Math.random()*(QS[k+1]-QS[k]);nok(p,e);const d=Math.hypot(e.x-A.x,e.z-A.z);if(d<n0||d>n1+40)continue;if(!ilk&&d<200&&(e.x-A.x)*Math.sin(A.h)+(e.z-A.z)*Math.cos(A.h)>d*.6)continue;if(!ayri(e.x,e.z,o,16)||ic(e.x,e.z,1))continue;
-      o.gizli=false;o.c.yok=0;o.mx=e.x;o.mz=e.z;o.mh=e.h;o.oncu=p;p.bas=0;ilerle(p,6);o.v=HIZ[S[i]]*.8;o.bek=0;koy(o,0);return 1}
+      o.gizli=false;o.c.yok=0;o.mx=e.x;o.mz=e.z;o.mh=e.h;o.oncu=p;p.bas=0;o.y=F[i]&4?1e6:-1e6;ilerle(p,6);o.v=HIZ[S[i]]*.8;o.bek=0;koy(o,0);return 1}
     o.gizli=true;o.c.yok=1;o.mx=o.mz=1e7;return 0};
   /* ---- kenarda duranlar: her karonun yerleri bir kez hesaplanır ---- */
-  const YR=new Map,yerler=q=>{let L=YR.get(q);if(L)return L;L=[];for(const k of V.CK[q]){const i=QW[k],s=S[i];if(s<4||s>5||F[i]&3||F[i]&16||W[i]<2.4)continue;for(let a=Math.ceil(QS[k]/6.2)*6.2;a<QS[k+1];a+=6.2){const n=Math.round(a/6.2),h=Math.abs(Math.sin(n*12.9898+i*78.233)*43758.5453)%1;if(h>.3||Math.min(QJ[k]+a-QS[k],QJ[k+1]+QS[k+1]-a)<12)continue;V.nokta(k,(a-QS[k])/(QS[k+1]-QS[k]||1),e);const m=-(W[i]+(KL[i]>.5?.15:-.6)),x=e.x-e.dz*m+OX,z=e.z+e.dx*m+OZ;L.push([x,z,Math.atan2(e.dx,e.dz)+(h<.07?0:PI)+(h-.15)*.3])}}
+  const YR=new Map,yerler=q=>{let L=YR.get(q);if(L)return L;L=[];for(const k of V.CK[q]){const i=QW[k],s=S[i];if(s<4||s>5||F[i]&7||F[i]&16||W[i]<2.4)continue;for(let a=Math.ceil(QS[k]/6.2)*6.2;a<QS[k+1];a+=6.2){const n=Math.round(a/6.2),h=Math.abs(Math.sin(n*12.9898+i*78.233)*43758.5453)%1;if(h>.3||Math.min(QJ[k]+a-QS[k],QJ[k+1]+QS[k+1]-a)<12)continue;V.nokta(k,(a-QS[k])/(QS[k+1]-QS[k]||1),e);const m=-(W[i]+(KL[i]>.5?.15:-.6)),x=e.x-e.dz*m+OX,z=e.z+e.dx*m+OZ;L.push([x,z,Math.atan2(e.dx,e.dz)+(h<.07?0:PI)+(h-.15)*.3])}}
     YR.set(q,L);if(YR.size>400)YR.delete(YR.keys().next().value);return L};
   const adL=(x,z)=>Math.round(x*4)*1e7+Math.round(z*4);
   const parkBak=ilk=>{const L=[],R=ilk?170:165,a=karo(A.x,A.z);if(a<0)return;const I=a%NX,J=(a-I)/NX;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const q=I+i+(J+j)*NX;if(I+i<0||J+j<0||I+i>=NX||J+j>=NZ)continue;for(const p of yerler(q)){const d=Math.hypot(p[0]-A.x,p[1]-A.z);if(d<R)L.push([d,p])}}
     if(Math.hypot(A.x-OX,A.z-OZ)<1000)for(const p of cadde.park){const d=Math.hypot(p[0]-A.x,p[1]-A.z);if(d<R)L.push([d*.7,p])}L.sort((x,y)=>x[0]-y[0]);
     const dolu=new Set,bos=[];for(const o of pk){if(o.yr&&(o.oynak?Math.hypot(o.x-A.x,o.z-A.z)<260:Math.hypot(o.yr[0]-A.x,o.yr[1]-A.z)<R+25))dolu.add(adL(o.yr[0],o.yr[1]));else bos.push(o)}
-    let n=0;for(const [d,p] of L){if(!bos.length||!ilk&&n>5)break;if(dolu.has(adL(p[0],p[1])))continue;if(d<(ilk?7:55))continue;if(ic(p[0],p[1],1.3))continue;const o=bos.pop();o.yr=p;o.gizli=false;o.c.yok=0;o.ilk=[p[0],p[1],p[2]];geriKoy(o);o.y=H(o.x,o.z);o.yun=egim(o.x,o.z,o.h);n++}
+    let n=0;for(const [d,p] of L){if(!bos.length||!ilk&&n>5)break;if(dolu.has(adL(p[0],p[1])))continue;if(d<(ilk?7:55))continue;if(ic(p[0],p[1],1.3))continue;const o=bos.pop();o.yr=p;o.gizli=false;o.c.yok=0;o.ilk=[p[0],p[1],p[2]];geriKoy(o);o.y=H(o.x,o.z,-1e6);o.yun=egim(o.x,o.z,o.h,-1e6);n++}
     for(const o of bos)if(o.yr!==0){o.yr=0;o.gizli=true;o.c.yok=1;o.ilk=[1e6,1e6,0]}};
   return{
     ac(){if(acik)return;acik=1;pk=trafik.liste.filter(o=>o.park);for(const o of pk){o.eskiYer=o.ilk;o.yr=null}},
