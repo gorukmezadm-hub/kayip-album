@@ -81,8 +81,8 @@ vec3 haze(vec3 c,vec3 v,float L){float dy=v.y*L*uHaz.y;float k=abs(dy)<.001?1.:(
 float uzakG(vec3 p,vec3 n){vec2 s=normalize(uSunD.xz+1e-5),q=p.xz+n.xz*.9+s*.7;vec2 u=q/${LW.toFixed(1)}+.5;if(max(abs(u.x-.5),abs(u.y-.5))>.497)return 1.;return 1.-smoothstep(.1,.9,textureLod(uGH,u,0.).r-p.y-.35-max(n.y,0.)*.35);}
 float acik(vec3 p,vec3 n){vec2 u=(p.xz+n.xz*9.)/${LW.toFixed(1)}+.5;if(max(abs(u.x-.5),abs(u.y-.5))>.497)return 1.;float h=max(textureLod(uGH,u,0.).g-max(p.y,0.),0.);return mix(1.,.36,smoothstep(0.,26.,h))*mix(.8,1.,clamp(n.y*.5+.5+p.y*.05,0.,1.));}
 vec3 lmap(vec3 p){vec2 u=(p.xz-uLmB.xy)/uLmB.z+.5;vec3 l=texture2D(uLM,clamp(u,.002,.998)).rgb;l*=l*2.4;float lp=max(l.r,max(l.g,l.b));l*=uLmK*exp(-max(p.y-.4,0.)*uLmB.w)*mix(.36,1.,smoothstep(.1,1.7,lp));l+=vec3(.018,.036,.08)*uNight;
- vec2 q=p.xz-uCar.xz;float a=dot(q,uFar.xy);if(uFar.z>.01&&a>.5&&a<140.){float b=abs(q.x*uFar.y-q.y*uFar.x);l+=vec3(1.,.94,.82)*uFar.z*smoothstep(1.,7.,a)*exp(-a*.055)*(1.-smoothstep(a*.12+.5,a*.34+2.2,b))*exp(-max(p.y-1.2,0.)*.55);}
- if(uFar.z>.01&&dot(q,q)<90.){float b=q.x*uFar.y-q.y*uFar.x;vec2 k=vec2(b*.6,(a+3.2)*.6);l+=uFar.z*(vec3(1.,.055,.045)*(.14+.2*uWet)*exp(-dot(k,k))+vec3(.5,.47,.44)*.085*exp(-dot(q,q)*.05))*exp(-max(p.y-.5,0.)*1.2);}return l;}
+ vec2 q=p.xz-uCar.xz;float a=dot(q,uFar.xy);if(uFar.z>.01&&a>.5&&a<140.){float b=abs(q.x*uFar.y-q.y*uFar.x);l+=vec3(1.,.94,.82)*uFar.z*smoothstep(1.,7.,a)*exp(-a*.055)*(1.-smoothstep(a*.12+.5,a*.34+2.2,b))*exp(-max(p.y-uCar.y-1.2-a*.09,0.)*.55);}
+ if(uFar.z>.01&&dot(q,q)<90.){float b=q.x*uFar.y-q.y*uFar.x;vec2 k=vec2(b*.6,(a+3.2)*.6);l+=uFar.z*(vec3(1.,.055,.045)*(.14+.2*uWet)*exp(-dot(k,k))+vec3(.5,.47,.44)*.085*exp(-dot(q,q)*.05))*exp(-max(p.y-uCar.y-.5,0.)*1.2);}return l;}
 `;
 /* güneş gölgesi: yakında gölge haritası, kutunun dışında yükseklik haritası */
 const GOLGE=`

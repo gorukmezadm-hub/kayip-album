@@ -19,12 +19,12 @@ export const yolMal=(o={})=>mal({roughness:.9},{u:{...yD.u,uGn:{value:tane},uWn:
   alb:`{vec2 g=wP.xz;float a=abs(vY.x),w=fwidth(vY.x)+.001;vec4 n1=texture2D(uNz,g*.31),n2=texture2D(uNz,g*.047),n3=texture2D(uNz,g*.013);
 	vec3 t1=texture2D(tAsfalt,g*.36).rgb/${ORTA.asfalt},t2=texture2D(tAsfalt,g.yx*.113+.4).rgb/${ORTA.asfalt};gM=(texture2D(tAsfaltN,g*.36).xy-.5)*1.1;
 	vec3 c=${o.renk||'vec3(.125,.122,.124)'}*t1*mix(vec3(1.),t2,.6)*(.82+.36*n2.g);float iz=exp(-pow((a-1.6)/1.5,2.))*(.6+.4*n1.g);c*=1.-.3*iz;gR=.88-.16*iz;
-	float L=smoothstep(uYW-.42-w,uYW-.42+w,a)*(1.-smoothstep(uYW-.2-w,uYW-.2+w,a));c=mix(c,vec3(.72,.71,.68)*(.8+.3*n1.g),L*.9);
-	float kb=smoothstep(uYW-w,uYW+w,a)*(1.-smoothstep(uYW+1.15-w,uYW+1.15+w,a))*smoothstep(.25,.4,vY.z);vec3 om=${o.kenar||'mix(vec3(.12,.15,.045),vec3(.2,.2,.08),n2.g)*(.7+.6*n1.r)'};
+	float L=smoothstep(uYW-.42-w,uYW-.42+w,a)*(1.-smoothstep(uYW-.2-w,uYW-.2+w,a));${o.cizgi===0?'L=0.;':''}${o.orta?'{float m=step(fract(vY.y/9.),.42)*(1.-smoothstep(.07-w*.5,.07+w,a))*min(1.,.16/(w+.001));L=max(L,m);}':''}c=mix(c,vec3(.72,.71,.68)*(.8+.3*n1.g),L*.9);
+	float kb=smoothstep(uYW-w,uYW+w,a)*(1.-smoothstep(uYW+1.15-w,uYW+1.15+w,a))*smoothstep(.25,.4,vY.z)${o.kerb===0?'*0.':''};vec3 om=${o.kenar||'mix(vec3(.12,.15,.045),vec3(.2,.2,.08),n2.g)*(.7+.6*n1.r)'};
 	c=mix(c,om,smoothstep(uYW-w,uYW+w+.12+.5*n1.g,a));c=mix(c,mix(vec3(.6,.59,.56),vec3(.52,.03,.025),step(.5,fract(vY.y/2.6)))*(.8+.35*n1.g),kb);gR=mix(gR,.6,kb);
-	float bs=(1.-smoothstep(1.-.05,1.,abs(vY.y)))*(1.-smoothstep(uYW-.2,uYW,a));if(bs>0.){vec2 k=floor(vec2(vY.x/.5,(vY.y+1.)/.5));c=mix(c,mix(vec3(.02),vec3(.8),mod(k.x+k.y,2.)),bs);}
+	float bs=${o.bas===0?'0.*':''}(1.-smoothstep(1.-.05,1.,abs(vY.y)))*(1.-smoothstep(uYW-.2,uYW,a));if(bs>0.){vec2 k=floor(vec2(vY.x/.5,(vY.y+1.)/.5));c=mix(c,mix(vec3(.02),vec3(.8),mod(k.x+k.y,2.)),bs);}
 	${o.kar?`{float kr=smoothstep(.34,.62,n2.g*.5+n1.g*.28+.42*smoothstep(1.4,uYW,a)-.1*iz);c=mix(c,vec3(.62,.67,.76)*(.86+.2*n1.r),kr*${o.kar});gR=mix(gR,.75,kr);gM*=1.-.6*kr;}`:''}
-	gP=smoothstep(.5,.68,n3.g*.45+n2.a*.45+.06)*uWet*step(a,uYW);c*=mix(1.,.5,uWet*.85)*mix(1.,.7,gP);gR=mix(gR,.42,uWet);gR=mix(gR,.05,gP);gM*=(1.-gP)*mix(1.,.5,uWet)*(1.-smoothstep(12.,70.,wL)*.8);diffuseColor.rgb=c;}`,
+	gP=${o.su===undefined?'':o.su.toFixed(2)+'*'}smoothstep(.5,.68,n3.g*.45+n2.a*.45+.06)*uWet*step(a,uYW);c*=mix(1.,.5,uWet*.85)*mix(1.,.7,gP);gR=mix(gR,.42,uWet);gR=mix(gR,.05,gP);gM*=(1.-gP)*mix(1.,.5,uWet)*(1.-smoothstep(12.,70.,wL)*.8);diffuseColor.rgb=c;}`,
   ro:'roughnessFactor=gR;',no:'normal=normalize(normal+(viewMatrix*vec4(gM.x,0.,-gM.y,0.)).xyz);'});
 
 /* arazi: eğime ve yüksekliğe göre iki zemin; aR köşe rengi (r,g,b çarpan, a yola yakınlık) */

@@ -12,8 +12,10 @@ export const kumY=x=>x<-198?-(-198-x)*.032:0;
 const blokta=(x,z)=>{const a=Math.abs(((x+180)%P+P)%P-P/2),b=Math.abs(((z+180)%P+P)%P-P/2);return x>-180&&x<180&&z>-180&&z<180?Math.min(BH-a,BH-b):-1};
 /* yarış dünyaları (dunya.js): ada, dağ, kanyon açıkken zemin, yer türü, duvar ve sınır oradan gelir; y boşsa şehirdeyiz
    y(x,z) yükseklik · zemin(x,z) 'yol'|'cim'|'kum'|'kar'|'su' · duvar(x,z,r) → 0 ya da {nx,nz,d} · koy(x,z) → {x,z,h} yola koy · harita {c,x,z,w,h} küçük harita resmi */
+import {KIR,kirda,kirYol} from './kir.js';
+export {KIR,kirda,kirYol};
 export const DN={ad:'sehir',y:null,zemin:null,duvar:null,koy:null,harita:null};
-export function zeminY(x,z){if(DN.y)return DN.y(x,z);let y=0;if(x<-188.5){const isk=x>ISKELE.x1&&Math.abs(z-ISKELE.z)<(x<-286?16:ISKELE.h);y=x>-197||isk?KY*clamp((-188.5-x)/.35,0,1):lerp(KY,kumY(x),clamp((-197-x)/2.5,0,1))}
+export function zeminY(x,z){if(DN.y)return DN.y(x,z);if(x>186&&kirda(x,z))return KIR.y(x,z);let y=0;if(x<-188.5){const isk=x>ISKELE.x1&&Math.abs(z-ISKELE.z)<(x<-286?16:ISKELE.h);y=x>-197||isk?KY*clamp((-188.5-x)/.35,0,1):lerp(KY,kumY(x),clamp((-197-x)/2.5,0,1))}
   else if(Math.max(Math.abs(x),Math.abs(z))>188.5)y=KY*clamp((Math.max(Math.abs(x),Math.abs(z))-188.5)/.35,0,1);
   else{const e=blokta(x,z);if(e>0)y=KY*clamp(e/.35,0,1)}
   for(const r of rampalar){const dx=x-r.x,dz=z-r.z,a=dx*r.fx+dz*r.fz,b=dx*r.fz-dz*r.fx;if(a>-.01&&a<r.l&&Math.abs(b)<r.w/2)y=Math.max(y,(r.y||0)+r.h*Math.pow(Math.max(a,0)/r.l,1.25))}return y}
@@ -343,16 +345,17 @@ for(let i=0;i<5;i++)for(let j=0;j<5;j++){if(OZEL[i+','+j])continue;const X=BC[i]
  for(let i=0;i<5;i++)for(let j=0;j<5;j++){if(!dolu(i,j))continue;for(const [a,b] of[[1,0],[0,1]])if(dolu(i+a,j+b)&&r2()<.8)for(let k=0;k<1+(r2()<.5);k++){const o=q2(-17,17),y=q2(9.2,11.6),y2=q2(9.2,11.6),X=BC[i],Z=BC[j];a?tel([X+22.6,y,Z+o],[X+49.4,y2,Z+o+q2(-3,3)]):tel([X+o,y,Z+22.6],[X+o+q2(-3,3),y2,Z+49.4])}}}
 // dış halka: yolun karşı yakası ve arkadaki siluet
 for(const s of[-1,1])for(let x=-186;x<196;){const w=rr(15,24);bina(x+w/2,s*(196.6+9),w-.3,18,rr(13,34),[[0,-s]],pick(['apt','klasik','tug','apt','deco']));x+=w}
-for(let z=-196;z<196;){const w=rr(15,24);bina(196.6+9,z+w/2,18,w-.3,rr(14,42),[[-1,0]],pick(['apt','klasik','tug','cam']));z+=w}
+/* doğu sırasında iki geçit açıktır: kır yolları (kir.js) buradan çıkar */
+for(const [a,b] of[[-196,-119],[-97,97],[119,196]])for(let z=a;z<b-.5;){let w=rr(15,24);const k=b-z;if(k<w+14)w=k<28?k:k/2;bina(196.6+9,z+w/2,18,w-.3,rr(14,42),[[-1,0]],pick(['apt','klasik','tug','cam']));z+=w}
 /* kule: gövde, daralan üst bölüm, tepe katı ve anten. tp: üst bölüm olasılığı */
 const kule=(o,tp)=>{const h=o.y1-o.y0,k=r2()<tp&&h>34?q2(.62,.84):1,g=q2(.62,.82);kutle({...o,y1:o.y0+h*k});let w=o.w,d=o.d,y=o.y0+h*k;if(k<1){w*=g;d*=r2()<.5?g:q2(.7,.95);kutle({...o,w,d,y0:y,y1:y=o.y1});if(h>90&&r2()<.6){w*=.66;d*=.66;kutle({...o,w,d,y0:y,y1:y+=h*q2(.08,.18)})}}
  const t={x:o.x,z:o.z,C:'#9a9791',cw:9,ch:9,ww:0,wh:0,st:-1};kutle({...t,w:w*.5,d:d*.5,y0:y,y1:y+=q2(2.5,5)});if(h>60&&r2()<.55)kutle({...t,C:'#7f8388',w:o.w*.035+.5,d:o.w*.035+.5,y0:y,y1:y+h*q2(.14,.3)})};
-{const arka=(x,z,h)=>kule({x,z,w:rr(20,34),d:rr(20,34),y0:0,y1:h,C:pick([...RK.apt,...RK.cam]),Tr:'#e9e4da',cw:rr(2.4,3.6),ch:3.6,ww:rr(.5,1),wh:.6,st:pick([0,1,2,2]),lit:.45},.75);
+{const arka=(x,z,h)=>x>205?0:kule({x,z,w:rr(20,34),d:rr(20,34),y0:0,y1:h,C:pick([...RK.apt,...RK.cam]),Tr:'#e9e4da',cw:rr(2.4,3.6),ch:3.6,ww:rr(.5,1),wh:.6,st:pick([0,1,2,2]),lit:.45},.75);
  for(let i=0;i<46;i++){arka(rr(-150,330),-rr(250,420),rr(26,95));arka(rr(-150,330),rr(250,420),rr(22,70));arka(rr(250,430),rr(-260,260),rr(28,105))}
  // körfezin karşı yakası
  for(let i=0;i<90;i++){const a=i<45?rr(2.05,2.62):rr(3.66,4.2),R=rr(1050,1400),h=rr(30,190)*(rnd()<.3?1.4:.8);kule({x:Math.cos(a)*R,z:Math.sin(a)*R,w:rr(26,58),d:rr(26,58),y0:-2,y1:h*1.12,C:pick([...RK.cam,'#8fa3b5','#c9c4bb','#b7a596','#7f97ab']),Tr:'#ddd',cw:rr(3.8,5.2),ch:rr(4,5.2),ww:.72,wh:.6,st:pick([0,1,2,2,0]),lit:.5},.8)}}
 // tepeler
-{const hs=new Yigin();for(let i=0;i<34;i++){const a=rr(-1.45,1.45),d=rr(720,1150),R=rr(150,330),g=new T.ConeGeometry(R,rr(70,210),18,6,true),p=g.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),n=1+.16*Math.sin(x*.05+i)+.13*Math.cos(z*.06+y*.03+i*2);p.setXYZ(k,x*n,y*(1-.1*Math.sin(x*.04+z*.03)),z*n)}g.computeVertexNormals();hs.geo(g,pick(['#4f6b45','#5c7349','#66784f']),Math.cos(a)*d,20,Math.sin(a)*d)}hs.yap(mal({vertexColors:true,roughness:1}),{golge:0,al:0})}
+{const hs=new Yigin();for(let i=0;i<34;i++){const a=rr(-1.45,1.45),d=rr(720,1150),R=rr(150,330),g=new T.ConeGeometry(R,rr(70,210),18,6,true),p=g.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),n=1+.16*Math.sin(x*.05+i)+.13*Math.cos(z*.06+y*.03+i*2);p.setXYZ(k,x*n,y*(1-.1*Math.sin(x*.04+z*.03)),z*n)}g.computeVertexNormals();{const D=Math.max(d,Math.abs(a)<.75?1180+R*.9:d);hs.geo(g,pick(['#4f6b45','#5c7349','#66784f']),Math.cos(a)*D,20,Math.sin(a)*D)}}hs.yap(mal({vertexColors:true,roughness:1}),{golge:0,al:0})}
 B.yap(cepheM,{par:72});TB.yap(tabM,{golge:0,par:144});
 {const g=new Yigin();g.kutu(0,-.06,0,2.7,.14,1.25,'#efe9df');g.kutu(0,.26,.6,2.7,.52,.04,'#e4dfd6');for(const s of[-1,1])g.kutu(s*1.33,.26,0,.04,.52,1.22,'#e4dfd6');
  cogalt(g.yapGeo(),mal({vertexColors:true,roughness:.6},{vh:'varying vec3 vL;',v:'vL=position;',fh:'varying vec3 vL;',alb:'if(vL.y>.02&&vL.y<.46){float x=(abs(vL.z)>.57?vL.x:vL.z)*7.5,w=fwidth(x);float b=smoothstep(.2-w,.2+w,abs(fract(x)-.5));diffuseColor.rgb*=mix(1.,.16,mix(b,.6,smoothstep(.2,.8,w)));}'}),balk,{par:144})}

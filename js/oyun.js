@@ -18,7 +18,7 @@ const S=await getir('./sehir.js');await ilerle(.5,'Palmiyeler dikiliyor');
 // yayaların dosyaları (4 MB) şehir kurulurken insin; insan-veri.js bunları hazır bulur
 {const E=globalThis.ERKEN={};for(const f of['hareket.json','govde.json'])E[f]=fetch('insan/'+f).catch(()=>0);for(let i=0;i<14;i++){const f='k'+String(i).padStart(2,'0')+'.jpg';(E[f]=new Image).src='insan/'+f}}
 const ara=()=>new Promise(r=>setTimeout(r,0));for(const m of['nesne','esya-sokak','esya-sahil']){await getir(`./${m}.js`);await ara()}// esya.js'in parçaları aynı sırayla ama tek tek kurulsun, ekran donmasın
-const E=await getir('./esya.js');await ara();await E.bitirEsya(ara);await ilerle(.62,'Yollar aydınlatılıyor');S.bitirSehir();const sehirN=K.sc.children.filter(o=>!ana0.has(o));await ilerle(.7,'Formula 1 aracı hazırlanıyor');
+const E=await getir('./esya.js');await ara();const CV=await getir('./cevre.js');await E.bitirEsya(ara,()=>CV.cevreKur(ara));await ilerle(.62,'Yollar aydınlatılıyor');S.bitirSehir();const sehirN=K.sc.children.filter(o=>!ana0.has(o));await ilerle(.7,'Formula 1 aracı hazırlanıyor');
 const R=await getir('./surus.js'),I=await getir('./insan.js'),F=await getir('./efekt.js'),X=await getir('./ses.js'),Y=await getir('./arayuz.js');await ilerle(.8,'Şehir uyanıyor');
 const NS=await getir('./nesne.js'),FZ=await getir('./fizik.js'),G=await getir('./gorev.js'),Z=await getir('./yaris.js'),AR=await getir('./araba.js'),HS=await getir('./hasar.js'),OV=await getir('./ovgu.js'),DY=await getir('./dunya.js'),KU=await getir('./kupa.js'),GZ=await getir('./gezi.js'),GR=await getir('./garaj.js');DY.sehirL.push(...sehirN);
 const {U,cam,ren,gun,gunAyar,kalite,boyut,ciz,golgeKur,T,PI,clamp,lerp}=K,{A,giris,ayar,kam}=R,{D}=G;
@@ -68,6 +68,7 @@ let skX=0,skZ=0,skT=0,skN=0,gerN=0,gerT=0,durT=0,gerS=0;
 /* sıkışan arabanın burnunu çevireceği yön: yarış çizgisi, görev yolu, yoksa en yakın caddenin ortası */
 const cikisYon=()=>{const yo=(x,z)=>Math.atan2(x-A.x,z-A.z);if(Z.yarisD.acik){const p=Z.cizgi(Z.yarisD.s+11);return yo(p.x,p.z)}const h=G.hedef,Y=G.yolAl();if(h?.yolYok)return yo(h.x,h.z);
   if(Y){const P=Y.R;let m=1e9,i0=0;P.forEach((p,i)=>{const d=Math.hypot(p[0]-A.x,p[1]-A.z);if(d<m){m=d;i0=i}});for(let i=0;i<P.length-1&&m>4;i++){const a=P[i],b=P[i+1],L=Math.max(.01,b[2]-a[2]),t=clamp(((A.x-a[0])*(b[0]-a[0])+(A.z-a[1])*(b[1]-a[1]))/L/L,0,1),d=Math.hypot(lerp(a[0],b[0],t)-A.x,lerp(a[1],b[1],t)-A.z);if(d<m-.01){m=d;i0=i+t}}const a=P[Math.floor(i0)],b=P[Math.min(P.length-1,Math.floor(i0)+1)],s0=lerp(a[2],b[2],i0%1)+11,j=P.findIndex(p=>p[2]>=s0);if(j<1)return yo(h?h.x:b[0],h?h.z:b[1]);const p=P[j-1],q=P[j],t=(s0-p[2])/Math.max(.01,q[2]-p[2]);return yo(lerp(p[0],q[0],t),lerp(p[1],q[1],t))}
+  if(!S.DN.y&&A.x>214.6){const {P,q}=S.kirYol(A.x,A.z),k=P.cizgi(clamp(q.s+(Math.cos(P.cizgi(q.s).h-A.h)>=0?11:-11),2,P.UZ-2));return yo(k.x,k.z)}
   let m=1e9,o=A.h;for(const r of S.RD){if(Math.abs(A.x-r)<m){m=Math.abs(A.x-r);o=Math.atan2(r-A.x,Math.cos(A.h)<0?-11:11)}if(Math.abs(A.z-r)<m){m=Math.abs(A.z-r);o=Math.atan2(Math.sin(A.h)<0?-11:11,r-A.z)}}return o};
 /* duran çocuğa nereye basacağını hatırlat: gaz parlar */
 let bosT=0;const bosDur=ham=>{if(menu||A.kilit||kam.sinema||ayar.kolay||Math.abs(A.v)>1||giris.gaz||giris.fren){bosT=0;return}bosT+=ham;if(bosT>7){bosT=0;$('gaz').classList.add('ilk')}};
@@ -83,7 +84,7 @@ export function kare(t,elle){let ham=clamp((t-son)/1000||.016,.001,.1);son=t;if(
   GR.aracDurum(menu);const uzak=!!S.DN.y;/* yarış dünyasındayken şehrin hayatı durur */
   if(!durdu){const n=Math.max(1,Math.ceil(dt/.0168));for(let i=0;i<n;i++){R.surusTik(dt/n);R.trafikCarp(dt/n);Z.yarisTik(dt/n)}R.trafikTik(dt);NS.nesneTik(dt,A);HS.hasarTik(dt);U.uT.value+=dt;G.gorevTik(dt,ham);Y.telsizTik(ham);sikisti(ham);bosDur(ham);OV.ovguTik(ham,D.mod==='serbest'&&!menu&&!Z.yarisD.acik&&!kam.sinema&&!A.kilit?1:0);
     if(Math.abs(gun.hedef-gun.v)>.003&&D.mod!=='menu')gunAyar(gun.v+clamp(gun.hedef-gun.v,-1,1)*Math.min(1,ham*.22)+Math.sign(gun.hedef-gun.v)*ham*.004);U.uWet.value=lerp(U.uWet.value,D.islak,Math.min(1,ham*.12));
-    if(uzak)DY.dunyaTik(dt,cam,yon);else{E.dolap.rotation.x-=dt*.06;E.dolap.kabin(-E.dolap.rotation.x);E.panoTik(dt)}}
+    if(uzak)DY.dunyaTik(dt,cam,yon);else{E.dolap.rotation.x-=dt*.06;E.dolap.kabin(-E.dolap.rotation.x);E.panoTik(dt);CV.cevreTik(dt,cam)}}
   R.kameraTik(dt||.0001,durdu?0:ham);cam.getWorldDirection(yon);if(!durdu){AR.trafikCiz(cam.position,yon);if(!uzak){I.yayaTik(dt,A,cam.position,yon);I.martiTik(dt,U.uT.value)}F.efektTik(dt)}
   Y.gosterge();X.motorTik(A,!durdu&&!menu&&!A.kilit||yaris());if(window.cizme!==1&&!yok&&!Z.yarisD.yukle/* yükleme kartı ekranı kaplarken arkada çizilmez, dünya daha çabuk kurulur */){const g=kam.sinema?46:58,f=kam.sinema?20:34;golgeKur(kam.sinema?cam.position.x+yon.x*f:A.x+yon.x*f,kam.sinema?cam.position.z+yon.z*f:A.z+yon.z*f,g);ciz(kn===0)}kn++;
   // yavaşlarsa kaliteyi bir kademe düşür (en yavaş onda bir sayılmaz: tek tük takılma kaliteyi düşürmesin)
@@ -106,4 +107,4 @@ for(const [v,w] of[[3,1],[.95,0]]){gunAyar(v,1);U.uWet.value=w;for(let i=0;i<2;i
 await acik(()=>ciz(1));await ilerle(.98);
 {const s=dL.slice(1).sort((a,b)=>a-b),n=s.length;if(n>7&&s[n>>2]>31&&s[n>>1]<36)sinir=.04}// yükleme ekranı bile 1/30 sn'de bir çiziliyorsa cihaz düşük güç modundadır
 gunAyar(gun.hedef,1);U.uWet.value=D.islak;hazir=1;await ilerle(1);$('yuk').style.cssText='opacity:0;pointer-events:none';setTimeout(()=>$('yuk').remove(),700);setTimeout(X.sesHazirla,400);// ses döngüleri menü açıkken hesaplanır
-if(Q.has('test'))Object.assign(window,{DY,KU,GZ,NS,FZ,HS,EG,K,S,E,R,I,F,X,Y,G,Z,AR,kare,menuAc,A,D,kam,giris,oyna,kaliteKoy,kaliteBak,kalDurum:()=>({kd,yarim,kel,sinir,ilkK,yok,dpr:kalite.dpr})});
+if(Q.has('test'))Object.assign(window,{CV,DY,KU,GZ,NS,FZ,HS,EG,K,S,E,R,I,F,X,Y,G,Z,AR,kare,menuAc,A,D,kam,giris,oyna,kaliteKoy,kaliteBak,kalDurum:()=>({kd,yarim,kel,sinir,ilkK,yok,dpr:kalite.dpr})});

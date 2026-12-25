@@ -1,6 +1,6 @@
 /* Kayıp Albüm – ekran: harita, gösterge, telsiz, anı kartı, albüm, dokunmatik kumanda */
 import {T,PI,$,clamp,lerp,sst,cvs,tex,cam,ren} from './cekirdek.js';
-import {DN,RD,BC,BH,HW,OZEL,ISKELE} from './sehir.js';
+import {DN,RD,BC,BH,HW,OZEL,ISKELE,KIR} from './sehir.js';
 import {A,giris,ayar,KMH,VT,kam} from './surus.js';
 import {H,havuzKur,kaynak} from './havuz.js';
 import {egim,KIPLER,deger,yenidenSor,dokunmatik,giris as girisli} from './egim.js';
@@ -109,7 +109,7 @@ const HM=2,hC=cvs(1100,1000,x=>{x.fillStyle='#4a6a4a';x.fillRect(0,0,1100,1000);
   for(let i=0;i<5;i++)for(let j=0;j<5;j++){const o=OZEL[i+','+j];x.fillStyle={park:'#5f9a55',meydan:'#c9a27a',stad:'#b3404a',okul:'#d9b25a',ev:'#6fae62'}[o]||'#6d6a72';x.fillRect(BC[i]-BH,BC[j]-BH,BH*2,BH*2);if(!o){x.fillStyle='#8a8690';x.fillRect(BC[i]-22,BC[j]-22,44,44)}}
   x.fillStyle='#2f8a4a';x.beginPath();x.moveTo(0,-13);x.lineTo(10,10);x.lineTo(-10,10);x.fill();x.fillStyle='#e9e3d8';x.beginPath();x.ellipse(144,-144,22,17,0,0,7);x.fill();x.fillStyle='#3aa655';x.beginPath();x.ellipse(144,-144,13,8,0,0,7);x.fill();x.fillStyle='#f3e2bd';x.fillRect(140,-8,24,16);x.fillStyle='#f7efe2';x.fillRect(62,138,20,14);x.strokeStyle='#e8eef5';x.lineWidth=2;x.beginPath();x.arc(-302,36,9,0,7);x.stroke();x.fillStyle='#fff';x.fillRect(-188.5,85,17,2.5)});
 const hx=$('harita').firstElementChild.getContext('2d');
-export function harita(yol,hedef,digerleri,o=1.32){const w=344,c=w/2;hx.setTransform(1,0,0,1,0,0);hx.fillStyle='#2f7f9a';hx.fillRect(0,0,w,w);const h=kam.mod||kam.sinema?A.h:kam.yon;hx.translate(c,c+34);hx.scale(o,o);hx.rotate(h+PI);hx.translate(-A.x*2,-A.z*2);const H=DN.harita;if(H){hx.fillStyle=H.zemin;hx.fillRect(A.x*2-900,A.z*2-900,1800,1800);hx.drawImage(H.c,H.x*2,H.z*2,H.w*2,H.h*2)}else hx.drawImage(hC,-660,-500);
+export function harita(yol,hedef,digerleri,o=1.32){const w=344,c=w/2;hx.setTransform(1,0,0,1,0,0);hx.fillStyle='#2f7f9a';hx.fillRect(0,0,w,w);const h=kam.mod||kam.sinema?A.h:kam.yon;hx.translate(c,c+34);hx.scale(o,o);hx.rotate(h+PI);hx.translate(-A.x*2,-A.z*2);const H=DN.harita;if(H){hx.fillStyle=H.zemin;hx.fillRect(A.x*2-900,A.z*2-900,1800,1800);hx.drawImage(H.c,H.x*2,H.z*2,H.w*2,H.h*2)}else{hx.drawImage(hC,-660,-500);const K=KIR.harita;if(K&&A.x>60)hx.drawImage(K.c,K.x*2,K.z*2,K.w*2,K.h*2)}
   if(yol?.length>1){hx.lineJoin=hx.lineCap='round';for(const [k,l] of[['#12101c',15],['#ffb30f',9]]){hx.strokeStyle=k;hx.lineWidth=l;hx.beginPath();yol.forEach((p,i)=>hx[i?'lineTo':'moveTo'](p[0]*2,p[1]*2));hx.stroke()}}
   for(const d of digerleri||[]){hx.fillStyle=d.c;hx.beginPath();hx.arc(d.x*2,d.z*2,d.r||8,0,7);hx.fill();hx.strokeStyle='#fff';hx.lineWidth=2.5;hx.stroke()}
   hx.setTransform(1,0,0,1,0,0);const q=(a,b)=>{const u=(a-A.x)*2*o,v=(b-A.z)*2*o,r=h+PI;return[u*Math.cos(r)-v*Math.sin(r),u*Math.sin(r)+v*Math.cos(r)]};/* haritaya sığmayan gizli fotoğrafların yönü kenarda durur */for(const d of digerleri||[])if(d.kn){let [X,Y]=q(d.x,d.z);Y+=34;const L=Math.hypot(X,Y),M=c-15;if(L>M){hx.fillStyle=d.c;hx.beginPath();hx.arc(c+X*M/L,c+Y*M/L,8,0,7);hx.fill();hx.strokeStyle='#fff';hx.lineWidth=2.5;hx.stroke()}}

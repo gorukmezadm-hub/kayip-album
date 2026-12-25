@@ -16,6 +16,7 @@
      kin:2  yolundan hiç çıkmayan cisim (yarıştaki rakip): çarptığını iter; oyuncusuz:1 ise oyuncuyla çarpışması burada hesaplanmaz
      yok:1  geçici olarak dünyada değil
    dinle.push(f): f(a,b,g,px,py,pz,nx,ny,nz) her yeni çarpışmada bir kez (b null ise durağan dünya); g kapanma hızı */
+import {kirda} from './kir.js';
 import {clamp} from './cekirdek.js';
 import {kutular,daireler,zeminY,ISKELE,DN} from './sehir.js';
 
@@ -172,7 +173,7 @@ function adim(h,ilk){zaman+=h;tn=0;OY.vy=0;
   for(let i=aktif.length-1;i>=0;i--){const c=aktif[i];if(!c)continue;const v2=c.vx*c.vx+c.vy*c.vy+c.vz*c.vz,w2=c.wx*c.wx+c.wy*c.wy+c.wz*c.wz;if(!(v2+w2<4e4)){// taşma: güvenli duruma dön
       c.vx=c.vy=c.vz=c.wx=c.wy=c.wz=0;if(!Number.isFinite(c.x+c.y+c.z+c.qw+c.qx+c.qy+c.qz)){tasi(c,c.gx??0,c.gy??-20,c.gz??0);continue}}
     c.x+=c.vx*h;c.y+=c.vy*h;c.z+=c.vz*h;const {qx,qy,qz,qw,wx,wy,wz}=c,u=.5*h;let x=qx+u*(wx*qw+wy*qz-wz*qy),y=qy+u*(wy*qw+wz*qx-wx*qz),z=qz+u*(wz*qw+wx*qy-wy*qx),w=qw-u*(wx*qx+wy*qy+wz*qz);const l=1/sqrt(x*x+y*y+z*z+w*w);c.qx=x*l;c.qy=y*l;c.qz=z*l;c.qw=w*l;donme(c);c.gx=c.x;c.gy=c.y;c.gz=c.z;
-    const g=zeminY(c.x,c.z);if(c.y<g-.5&&!suda(c.x,c.z)){if(!DN.y&&c.x<-233&&c.y<-.3){if(c.x<ISKELE.x1+2)c.x=ISKELE.x1-.05;else c.z=ISKELE.z+(c.z<ISKELE.z?-1:1)*((c.x<-286?16:ISKELE.h)+.05)}/* yüzen şey iskelenin altına girmesin */else{c.y=g+c.H;c.vy=max(0,c.vy)}}if(!DN.y&&(c.x>212||c.x<-420||abs(c.z)>236)||c.y<-6){uyut(c);continue}
+    const g=zeminY(c.x,c.z);if(c.y<g-.5&&!suda(c.x,c.z)){if(!DN.y&&c.x<-233&&c.y<-.3){if(c.x<ISKELE.x1+2)c.x=ISKELE.x1-.05;else c.z=ISKELE.z+(c.z<ISKELE.z?-1:1)*((c.x<-286?16:ISKELE.h)+.05)}/* yüzen şey iskelenin altına girmesin */else{c.y=g+c.H;c.vy=max(0,c.vy)}}if(!DN.y&&(c.x>212&&!kirda(c.x,c.z)||c.x<-420||abs(c.z)>(c.x>212?390:236)||c.x>990)||c.y<-6){uyut(c);continue}
     if(c.arac&&v2<2.5&&w2<2.5)dengele(c,h);
     if(v2<(c.arac?.02:.012)&&w2<(c.arac?.012:.05)&&!(c.arac&&c.egri)){c.ut+=h;if(c.ut>.5){uyut(c);continue}}else c.ut=0;if(v2<2&&w2<3)yerinde(c,h);else c.yt=0;
     if(v2<.02&&w2<.09){c.ua=(c.ua||0)+h;if(c.ua>4){c.ua=0;uyut(c)}}else c.ua=0}}/* dört saniyedir sürünen de durur */
